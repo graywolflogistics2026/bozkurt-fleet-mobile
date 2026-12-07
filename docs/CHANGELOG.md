@@ -10,6 +10,13 @@ oldest-first order, i.e. read "above" as "further down this file".
 
 NEW ENTRIES: add at the top, max ~10 lines each — what changed, files,
 PENDING_SQL §, redeploys, eas update vs native build. Never in CLAUDE.md.
+## 2026-12-06 — Prime OTHER INCOME AND EXPENSE sub-blocks: ACCRUAL EXCESS MILEAGE kept (owner)
+
+- Real lease week 26/10/23 saved with linesNotSaved (section_other 16.35). Prime prints sub-blocks inside OTHER INCOME AND EXPENSE (sub-heading, row, subtotal "TOTAL START UP & EXCESS MILEAG"). `placeStatementRows()` (`app/src/settlementReader/toExtraction.ts`) took that subtotal as the row's block total, found no block, and dropped ACCRUAL EXCESS MILEAGE; the 16.35 reached profit only as a "lines not read" gap row.
+- Fix: the named sub-block subtotals (`TOTAL INTEREST INCOME…`, `TOTAL START UP…`) are skipped when finding an unknown row's block. Sub-headings (no amount) and subtotals are still never lines.
+- No number changes (dump: 43 weeks identical; real-layout 10/23 profit 967.62, deposit 937.40; only change: line rows saved, no statement_warning). Tests `otherSubBlocks.test.ts`, `primeLeaseCrossCheck.test.ts`; fixture `withRealOtherBlock()`.
+- Reader code changed: `npm run build:reader` done, ai-import redeploy (script) needed. Then `eas update`. No SQL. A week saved before needs delete + re-import to get its line rows.
+
 ## 2026-12-06 — "Line items differ" banner: two cases, plain wording (owner)
 
 - Wording and colour only; detection, the $1 threshold and every number unchanged (dump: 43 weeks × 2, zero number differences).

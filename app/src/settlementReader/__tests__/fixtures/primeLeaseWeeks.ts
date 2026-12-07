@@ -289,3 +289,26 @@ export function leaseReadingWithStatement(w: LeaseWeek, opts: { accrualRows?: bo
   const rows = statementRows({ lines, totals: { revenue: w.revenue }, miles: null, cashFlow: true, balanceForward: null, settlementToOperator: totalStatement });
   return { ...base, settlementLines, statement: { ...base.statement!, rows } };
 }
+
+// 26/10/23's OTHER INCOME AND EXPENSE block exactly as printed (owner,
+// 2026-12-06): two sub-blocks, each with a sub-heading (no amount) and its
+// own subtotal. `excessMileageRead`: the ACCRUAL EXCESS MILEAGE row as read
+// (default the printed 16.35).
+export function withRealOtherBlock(reading: ContentReading, opts: { excessMileageRead?: string } = {}): ContentReading {
+  const rows = reading.statement!.rows;
+  const start = rows.findIndex((r) => r.label === 'ACCRUAL PERFORMANCE BOND');
+  const end = rows.findIndex((r) => r.label === 'TOTAL OTHER INCOME AND EXPENSE');
+  const page = rows[start].page;
+  const row = (label: string, weeks: string, ytd = '') => ({ page, label, weeks, ytd, ltd: '' });
+  const block = [
+    row('ACCRUAL PERFORMANCE BOND', '35.00-'),
+    row('INTEREST INCOME AND EXPENSE', ''),
+    row('INTEREST INCOME FROM DEPOST', '4.78'),
+    row('TOTAL INTEREST INCOME AND EXPE', '4.78'),
+    row('START UP & EXCESS MILEAGE COST', ''),
+    row('ACCRUAL EXCESS MILEAGE', opts.excessMileageRead ?? '16.35', '477.65-'),
+    row('TOTAL START UP & EXCESS MILEAG', '16.35'),
+    row('TOTAL OTHER INCOME AND EXPENSE', '13.87-'),
+  ];
+  return { ...reading, statement: { ...reading.statement!, rows: [...rows.slice(0, start), ...block, ...rows.slice(end + 1)] } };
+}

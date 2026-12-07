@@ -106,6 +106,9 @@ export type PlacedRow = ReadStatementRow & {
   ltdValue: number | null;
 };
 
+// Sub-block subtotals printed inside OTHER INCOME AND EXPENSE (see below).
+const SUB_BLOCK_SUBTOTAL = /^TOTAL (INTEREST INCOME|START UP)\b/;
+
 // Every statement row with its kind and block. Rows after TOTAL STATEMENT
 // (and every info row) belong to no block.
 export function placeStatementRows(rows: ReadStatementRow[]): PlacedRow[] {
@@ -121,7 +124,11 @@ export function placeStatementRows(rows: ReadStatementRow[]): PlacedRow[] {
   });
   // An unknown label: the block of the next TOTAL row of a block printed
   // after it, as long as no "grand" total (variable, operating, statement)
-  // comes first.
+  // comes first. A sub-block SUBTOTAL inside OTHER INCOME AND EXPENSE
+  // (owner 2026-12-06, lease week 26/10/23: "TOTAL INTEREST INCOME AND
+  // EXPE", "TOTAL START UP & EXCESS MILEAG") is no block total: the scan
+  // goes on to the block's own TOTAL. Only these named subtotals are
+  // skipped, so a misspelled block total never sends a line to the next block.
   let afterStatement = false;
   for (let i = 0; i < placed.length; i++) {
     const p = placed[i];
@@ -134,6 +141,7 @@ export function placeStatementRows(rows: ReadStatementRow[]): PlacedRow[] {
     for (let j = i + 1; j < placed.length; j++) {
       const q = placed[j];
       if (q.kind !== 'total') continue;
+      if (SUB_BLOCK_SUBTOTAL.test(normalizeStatementLabel(q.label))) continue;
       p.section = q.section;
       break;
     }

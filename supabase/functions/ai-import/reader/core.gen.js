@@ -2938,6 +2938,7 @@ var TOTAL_FIELD_SECTION = {
   weekTotalFixedCost: "fixed",
   weekTotalOtherIncomeAndExpense: "other"
 };
+var SUB_BLOCK_SUBTOTAL = /^TOTAL (INTEREST INCOME|START UP)\b/;
 function placeStatementRows(rows) {
   const placed = rows.map((row) => {
     const label = normalizeStatementLabel(row.label ?? "");
@@ -2961,6 +2962,7 @@ function placeStatementRows(rows) {
     for (let j = i + 1; j < placed.length; j++) {
       const q = placed[j];
       if (q.kind !== "total") continue;
+      if (SUB_BLOCK_SUBTOTAL.test(normalizeStatementLabel(q.label))) continue;
       p.section = q.section;
       break;
     }

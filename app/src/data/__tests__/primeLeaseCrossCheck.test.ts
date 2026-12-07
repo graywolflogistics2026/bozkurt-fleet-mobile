@@ -316,3 +316,30 @@ describe('banner wording: saved from the statement alone vs saved rows that diff
     }
   });
 });
+
+// 26/10/23 with its OTHER INCOME AND EXPENSE block as printed (two
+// sub-blocks): saved WITH its line rows, no warning, no banner.
+import { withRealOtherBlock } from '@/src/settlementReader/__tests__/fixtures/primeLeaseWeeks';
+
+test('26/10/23 as printed (sub-blocks): line rows saved, no statement_warning, no cross-check; profit 967.62, deposit 937.40', async () => {
+  const w = leaseWeek('2026-10-23');
+  mockClient = createFakeSupabase({
+    profiles: [{ user_id: USER, business_balance: 0 }],
+    trucks: [{ id: TRUCK, user_id: USER, unit_number: null, ownership: 'leased' }],
+    carrier_code_maps: CODES,
+    category_learning_rules: [
+      { user_id: USER, keyword: 'ND', category: 'Repairs & Maintenance', carrier: 'PRIME INC', economic_class: 'EXPENSE_VARIABLE' },
+      { user_id: USER, keyword: 'NE', category: 'Lease & Rent', carrier: 'PRIME INC', economic_class: 'EXPENSE_FIXED' },
+    ],
+  });
+  const t = readThrough(withRealOtherBlock(leaseReadingWithStatement(w)), { pages: 8, lastContentPage: 6, cashFlowPrinted: true, importDate: '2026-10-24' });
+  await saveExtraction({ importDate: '2026-10-24', extraction: sanitizeExtraction(t.extraction!), userId: USER, truckId: TRUCK, driverId: null, driverShareAmount: null, fileUri: null, fileExt: 'pdf', mediaType: 'application/pdf', createContribution: false });
+  const store = mockClient.__store as Record<string, any[]>;
+  const s = store.settlements[0];
+  expect(s.statement.linesNotSaved ?? false).toBe(false);
+  expect(s.statement.reviewReasons.map((r: { reason: string }) => r.reason)).not.toContain('statement_warning');
+  expect((store.deductions ?? []).length).toBe(6);
+  const k = kpi(store, '2026-10-23');
+  expect(k.bridge.crossChecks).toEqual([]);
+  expect([r2(k.net), r2(k.deposits), k.bridge.difference]).toEqual([967.62, 937.4, 0]);
+});
