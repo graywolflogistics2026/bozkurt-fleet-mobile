@@ -10,6 +10,13 @@ oldest-first order, i.e. read "above" as "further down this file".
 
 NEW ENTRIES: add at the top, max ~10 lines each — what changed, files,
 PENDING_SQL §, redeploys, eas update vs native build. Never in CLAUDE.md.
+## 2026-12-06 — Prime CP CLAIMS PAYMENTS = business expense (owner)
+
+- Owner decision: CP (a claim, e.g. an accident deductible, set into weekly payments) is a business expense of the lease owner. §52/§84 had it INFORMATIONAL with no category, so on 26/10/23 the cross-check showed 100.00 (profit 967.62 and deposit 937.40 were right: statement).
+- The class lives in `carrier_code_maps`: PENDING_SQL §90 (reviewed SQL, not run): 90a map row -> EXPENSE_VARIABLE, Misc; 90b saved CP rows of statement-backed Prime weeks only (line-route weeks previewed, not updated). No app code change; no fixture week has CP (no number changes).
+- Tests `primeClaimsPayment.test.ts` (fixture `leaseReadingWithStatement(w, { claims: true })`). Docs: prime-held-funds-proposal.md §10 (decision + CPA questions), CARRIER_CODES.md, prime-code-classes.md.
+- Ship: SQL §90 only (owner runs). No Edge Function. The test/fixture/docs ship with the next `eas update`.
+
 ## 2026-12-06 — Prime OTHER INCOME AND EXPENSE sub-blocks: ACCRUAL EXCESS MILEAGE kept (owner)
 
 - Real lease week 26/10/23 saved with linesNotSaved (section_other 16.35). Prime prints sub-blocks inside OTHER INCOME AND EXPENSE (sub-heading, row, subtotal "TOTAL START UP & EXCESS MILEAG"). `placeStatementRows()` (`app/src/settlementReader/toExtraction.ts`) took that subtotal as the row's block total, found no block, and dropped ACCRUAL EXCESS MILEAGE; the 16.35 reached profit only as a "lines not read" gap row.

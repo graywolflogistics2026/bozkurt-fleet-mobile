@@ -6141,6 +6141,83 @@ from public.profiles;
 - [x] 89 ai-advisor redeployed (consent check + no owner/company name)
 - [x] 89 ai-import redeployed (consent check; through `scripts/deploy-ai-import.ps1`; commit fe85b4b, 2026-11-24T02:16Z)
 
+## 90. PRIME CP CLAIMS PAYMENTS = BUSINESS EXPENSE (owner decision 2026-12-06) — NOT YET APPLIED
+
+Owner decision: CP CLAIMS PAYMENTS (a cargo/liability claim set into weekly payments, e.g. an accident deductible of 1,000 at 100/week) is a business expense of the lease owner, also when his driver or trainee caused the accident. §52 seeded CP with no category and §84 classed it INFORMATIONAL ("puts a claim into a payment plan, not itself a new cost"), so a CP row never reduced the line-side sum while Prime's statement counts CLAIMS PAYMENT in MISCELLANEOUS: the cross-check showed 100.00 on the lease week 26/10/23.
+
+- 90a changes the Prime code map only (new saves: class EXPENSE_VARIABLE, category Misc). The map is read at save time: no app change and no Edge Function redeploy.
+- 90b re-classes saved CP rows on STATEMENT-BACKED Prime weeks only. Their profit, deposit, owed, bridge and tax figures come from the statement (and settlement rows never enter tax, invariant #1), so nothing shown changes except: the line-side cross-check loses its CP difference, and the Accountant Package lists each row as deductible (+ its amount among deductible withheld items). Line-route weeks are previewed separately and NOT updated (their profit would drop by the amount: a separate decision).
+- Category Misc: matches the statement ledger, which counts CLAIMS PAYMENT as Misc. Insurance—Truck is the alternative (CPA question in docs/decisions/prime-held-funds-proposal.md §10).
+- Rollback: set the map row back to `economic_class = 'INFORMATIONAL', category = null, is_deductible = null`; for 90b, set the updated rows back to `economic_class = 'INFORMATIONAL'` (category Misc stays harmless).
+
+Mirror file: `pending_90.sql` (repo root).
+
+```sql
+-- §90 PRIME CP CLAIMS PAYMENTS = BUSINESS EXPENSE (owner decision 2026-12-06)
+-- Review first. Run each PREVIEW, then its UPDATE. Idempotent.
+
+-- 90a PREVIEW: the one map row (expect 1 row: INFORMATIONAL, category null).
+select carrier, code, sub_code, label, category, is_deductible, economic_class, class_when_charge
+from carrier_code_maps
+where carrier = 'PRIME INC' and code = 'CP' and sub_code is null;
+
+-- 90a UPDATE: new saves classify CP as a business expense (Misc).
+update carrier_code_maps
+set economic_class = 'EXPENSE_VARIABLE',
+    category = 'Misc',
+    is_deductible = true,
+    notes = 'Owner decision 2026-12-06: a claim (accident deductible) paid in installments is a business expense of the lease owner.'
+where carrier = 'PRIME INC' and code = 'CP' and sub_code is null
+  and economic_class is distinct from 'EXPENSE_VARIABLE';
+
+-- 90b PREVIEW: saved CP rows on Prime weeks, split by whether the week is
+-- counted from its printed statement (profit unchanged) or from its line
+-- rows (profit would drop by the amount: NOT updated below).
+select case when s.statement->>'source' = 'prime_statement'
+             and s.statement->'prime' is not null
+             and coalesce((s.statement->>'savedFlagged')::boolean, false) = false
+             and coalesce(s.statement->'prime'->>'gatePassed', s.statement->'prime'->>'passed') = 'true'
+            then 'statement-backed' else 'line route' end as week_kind,
+       count(*) as rows,
+       count(distinct s.id) as weeks,
+       count(distinct s.user_id) as users,
+       sum(d.amount) as amount
+from deductions d
+join settlements s on s.id = d.settlement_id
+where d.code = 'CP' and d.source = 'settlement'
+  and d.economic_class = 'INFORMATIONAL'
+  and upper(coalesce(s.carrier, '')) like 'PRIME%'
+group by 1;
+
+-- 90b UPDATE: statement-backed weeks only (no profit, deposit or tax figure
+-- changes; the cross-check's CP difference disappears and the Accountant
+-- Package lists the row as deductible). Line-route weeks are left as they are.
+update deductions d
+set economic_class = 'EXPENSE_VARIABLE',
+    category = coalesce(d.category, 'Misc'),
+    tax_deductible = true
+from settlements s
+where s.id = d.settlement_id
+  and d.code = 'CP' and d.source = 'settlement'
+  and d.economic_class = 'INFORMATIONAL'
+  and upper(coalesce(s.carrier, '')) like 'PRIME%'
+  and s.statement->>'source' = 'prime_statement'
+  and s.statement->'prime' is not null
+  and coalesce((s.statement->>'savedFlagged')::boolean, false) = false
+  and coalesce(s.statement->'prime'->>'gatePassed', s.statement->'prime'->>'passed') = 'true';
+
+-- 90 VERIFY (expect 0 rows left INFORMATIONAL on statement-backed Prime weeks).
+select count(*) as cp_rows_still_informational
+from deductions d
+join settlements s on s.id = d.settlement_id
+where d.code = 'CP' and d.economic_class = 'INFORMATIONAL'
+  and upper(coalesce(s.carrier, '')) like 'PRIME%'
+  and s.statement->>'source' = 'prime_statement';
+```
+
+- [ ] 90a run (map row)
+- [ ] 90b run (saved rows, statement-backed weeks)
+
 ## Also still open (not part of any pass above)
 
 - ai-import redeploy (2026-11-24, commits 57a4fb2 + the OTR-sentence removal, no SQL): the prompt no longer asks for `taxDeductible`/`bizPct` and no longer says "ALL items 100% deductible, only groceries/medicine personal". One deploy covers both. Deploy ONLY after the matching app code is on the phones: `eas update` -> close/reopen twice, Settings shows the update -> then `powershell -ExecutionPolicy Bypass -File .scriptsdeploy-ai-import.ps1` from the repo root. Older builds keep saving correctly; their read-only "Deductible:" line would just read "No". Mark this line done when deployed.

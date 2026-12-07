@@ -256,18 +256,23 @@ export function reading0116(opts: Options0116 = {}): ContentReading {
 // 01/30, 02/13 and 07/17; the statement revenue is one line.
 // accrualRows false: the statement prints no accrual rows; their net is in
 // the one TRACTOR FUEL line instead (every total stays the same).
-export function leaseReadingWithStatement(w: LeaseWeek, opts: { accrualRows?: boolean } = {}): ContentReading {
+// claims (10/23 only): the real CP CLAIMS PAYMENTS 100.00 line (an accident
+// deductible in installments) and the statement's CLAIMS PAYMENT 100.00-
+// (MISCELLANEOUS), both taken out of the synthetic lines (totals unchanged).
+export function leaseReadingWithStatement(w: LeaseWeek, opts: { accrualRows?: boolean; claims?: boolean } = {}): ContentReading {
   const base = leaseReading(w);
   const is1023 = w.weekEnding === '2026-10-23';
   const bond = 35;
   const ded = (code: string, description: string, amount: number): ReadSettlementLine => ({ page: 2, section: 'deduction', code, description, reference: '', amount: printed(amount), direction: 'charge' });
   const rent = is1023 ? [ded('NP', 'TRUCK PAYMENT', 1145.0), ded('AP', 'APU RENTAL', 75.0), ded('ND', 'DEFRD FIX COSTS', 24.78), ded('NE', 'ACE 2 DEF PYMT', 30.0)] : [];
   const rentTotal = is1023 ? 1274.78 : 0;
-  const rest = r2(w.deductions - bond - rentTotal);
+  const claims = is1023 && opts.claims ? 100 : 0;
+  const rest = r2(w.deductions - bond - rentTotal - claims);
   const settlementLines: ReadSettlementLine[] = [
     ...base.settlementLines.filter((l) => l.section !== 'deduction'),
     ...rent,
     ded('PB', 'PERFORMNCE BOND', bond),
+    ...(claims ? [ded('CP', 'CLAIMS PAYMENTS', claims)] : []),
     is1023 ? ded('CS', 'COMPANY STORE', rest) : ded('NP', 'TRUCK PAYMENT', rest),
   ];
   // The statement's fuel line: what the settlement lines leave after the
@@ -279,6 +284,7 @@ export function leaseReadingWithStatement(w: LeaseWeek, opts: { accrualRows?: bo
     { section: 'revenue', label: 'REVENUE FROM PRIME INC.', amount: w.revenue },
     { section: 'fuel_oil_tax', label: 'TRACTOR FUEL', amount: -(opts.accrualRows === false ? r2(fuel + accrualNet) : fuel) },
     ...(w.wages !== 0 ? [{ section: 'misc' as const, label: 'DRIVER WAGE', amount: -w.wages }] : []),
+    ...(claims ? [{ section: 'misc' as const, label: 'CLAIMS PAYMENT', amount: -claims }] : []),
     ...(opts.accrualRows === false ? [] : [{ section: 'tires' as const, label: 'ACCRUAL & REIMB FOR TIRE EXP', amount: -tire }]),
     ...(is1023 ? [{ section: 'fixed' as const, label: 'RENT PAYMENT', amount: -rentTotal }] : []),
     { section: 'other', label: 'ACCRUAL PERFORMANCE BOND', amount: -bond },

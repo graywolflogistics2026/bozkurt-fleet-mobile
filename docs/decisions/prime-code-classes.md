@@ -166,7 +166,7 @@ but the labels and code letters themselves are not guessed.
 | 17 | CH | LCTR 01 | CHILD CARE | Misc | No | chargeback | **PERSONAL** | child care |
 | 18 | CM | MOTL 03 | CAMPUS MOTEL | Parking & Lodging | Yes | chargeback | **EXPENSE_VARIABLE** | motel |
 | 19 | CO | MISC 02 | COMDATA | Bank & Merchant Fees | Yes | chargeback | **EXPENSE_VARIABLE** | $2 per Comcheck |
-| 20 | CP |  | CLAIMS PAYMENTS | (generic) | — | — | **INFORMATIONAL** | puts a claim into a payment plan |
+| 20 | CP |  | CLAIMS PAYMENTS | (generic) | — | — | **INFORMATIONAL** | puts a claim into a payment plan. Owner 2026-12-06: business expense, EXPENSE_VARIABLE / Misc via PENDING_SQL §90 (not yet applied) |
 | 21 | CS | STOR 01 | COMPANY STORE | Truck Supplies & Equipment | Yes | chargeback | **EXPENSE_VARIABLE** | company store purchases |
 | 22 | CT |  | CARTAGE | Dispatch & Factoring Fees | Yes | chargeback | **EXPENSE_VARIABLE** | outside cartage/storage |
 | 23 | CW |  | CARRYOV'R WARNTY | (generic) | — | — | **ASK** | FLAGGED: carry-over warranty on previously leased trucks; treatment unclear |

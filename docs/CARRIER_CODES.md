@@ -53,7 +53,7 @@ classifier)` and flagged for verification rather than guessed.
 | CH | LCTR 01 | CHILD CARE | Costs associated with Prime Learning Center | Misc | No | chargeback | PERSONAL | Personal expense, not a business deduction. |
 | CM | MOTL 03 | CAMPUS MOTEL | Charge for staying at Bass Country Motel | Parking & Lodging | Yes | chargeback | EXPENSE_VARIABLE |  |
 | CO | MISC 02 | COMDATA | Cover the $2 charge to cash a Comcheck | Bank & Merchant Fees | Yes | chargeback | EXPENSE_VARIABLE |  |
-| CP |  | CLAIMS PAYMENTS | Set cargo or liability claim into payments | _(leave to generic classifier)_ | — | — | INFORMATIONAL | Administrative — sets a claim into a payment plan, not itself a new cost. |
+| CP |  | CLAIMS PAYMENTS | Set cargo or liability claim into payments | _(leave to generic classifier)_ | — | — | INFORMATIONAL | Administrative — sets a claim into a payment plan, not itself a new cost. Owner decision 2026-12-06: a business expense (accident deductible installments); PENDING_SQL §90 (not yet applied) sets category Misc, EXPENSE_VARIABLE. |
 | CS | STOR 01 | COMPANY STORE | Purchases made in the company store | Truck Supplies & Equipment | Yes | chargeback | EXPENSE_VARIABLE |  |
 | CT |  | CARTAGE | Costs paid to an outside contractor for services such as storage or moving of freight or preloading trailers | Dispatch & Factoring Fees | Yes | chargeback | EXPENSE_VARIABLE |  |
 | CW |  | CARRYOV'R WARNTY | Warranty for driveline repairs on previously leased trucks | _(leave to generic classifier)_ | — | — | _(null: ASK)_ | Warranty credit/administrative — verify treatment against actual statement. |

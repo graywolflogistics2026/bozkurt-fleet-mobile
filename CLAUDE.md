@@ -1117,8 +1117,9 @@ under each is unchanged original wording.
   batch D (profit explainer, estimates-
   only notice + acknowledgment gate), pushed. Ships via `eas update --branch preview`. Plan progress:
   `docs/decisions/master-plan-2026-10.md`.
-- **Database** (`docs/PENDING_SQL.md`, 89 sections): everything is applied
+- **Database** (`docs/PENDING_SQL.md`, 90 sections): everything is applied
   except:
+  - §90 Prime CP = business expense — NOT applied (`pending_90.sql`).
   - §71 usage analytics — NOT applied, on purpose (analytics deferred).
     `pending_71.sql` kept.
   - §72 remove business-balance tracking — status UNCONFIRMED.

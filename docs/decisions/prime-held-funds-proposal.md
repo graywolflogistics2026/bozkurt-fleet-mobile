@@ -512,6 +512,34 @@ Open CPA questions added 2026-12-06 (pending CPA review):
   refundable deposits (not an expense until spent on tires or kept by the
   carrier), or an expense when accrued?
 
+Owner decision 2026-12-06: CP CLAIMS PAYMENTS is a BUSINESS EXPENSE of the
+lease owner (PENDING CPA REVIEW).
+- What it is: a cargo or liability claim set into weekly payments. On
+  26/10/23: CP 100.00, an accident deductible of 1,000 at 100/week over 10
+  weeks, 200.00 left after this payment. Prime's statement counts CLAIMS
+  PAYMENT 100.00- in MISCELLANEOUS.
+- It is the owner's expense also when his driver or trainee caused the
+  accident.
+- Before: §52 seeded CP with no category and §84 classed it INFORMATIONAL
+  ("puts a claim into a payment plan, not itself a new cost"), so the line
+  row never counted and the cross-check showed 100.00.
+- Change: docs/PENDING_SQL.md §90 (reviewed SQL, not run by Claude): the
+  Prime code map row becomes EXPENSE_VARIABLE, category Misc; saved CP rows
+  of statement-backed weeks are re-classed the same way. Profit, deposit
+  and tax of those weeks do not change (they come from the statement).
+- Tire fund: the brother's money; it goes to him at lease end (contract
+  pages still to come). The tire accrual stays an expense in profit for
+  now: a separate decision.
+
+Open CPA questions added 2026-12-06 (CP):
+- Accident deductible installments caused by a driver or a trainee: a
+  business expense of the lease owner?
+- Deductible when the claim is incurred (the whole deductible) or when each
+  installment is paid (cash basis)?
+- If the owner recovers the deductible from the driver (a payroll
+  deduction or a repayment), is the recovery income, or does it reduce the
+  expense?
+
 
 ## What could not be verified here
 
