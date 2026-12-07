@@ -10,6 +10,13 @@ oldest-first order, i.e. read "above" as "further down this file".
 
 NEW ENTRIES: add at the top, max ~10 lines each — what changed, files,
 PENDING_SQL §, redeploys, eas update vs native build. Never in CLAUDE.md.
+## 2026-12-06 — Prime lease accruals in the line-vs-statement cross-check (owner)
+
+- Device: "On 5 weeks the line items differ" = exactly the lease weeks with a printed EXCESS MILE/TIRE AMOUNT. The statement's ACCRUAL & REIMB FOR TIRE EXP / ACCRUAL EXCESS MILEAGE have no settlement line row.
+- New `app/src/stats/primeAccrualCrossCheck.ts` (Prime only, app-only): the accruals' net (as the ledger counts it) goes on the line side of the cross-check (`kpi.ts`) only when its magnitude equals the settlement's EXCESS MILE/TIRE AMOUNT to the cent, opposite direction. Else 0: a real difference still shows. Weeks with no saved lines still flag.
+- The amount is stored at save as `statement.printed.excessMileTire` (jsonb, `aiImportSave.ts`); weeks saved before: derived from the stored printed totals (net due − (rev + reimb − deductions − wages)).
+- Cross-check only: profit, deposit, owed, bridge, escrow, tax unchanged (dump of 43 weeks). Reader bundle unchanged. Test `primeLeaseCrossCheck.test.ts`; fixture `leaseReadingWithStatement()`.
+- Ship: `eas update` only. No SQL, no Edge Function.
 ## 2026-12-06 — Docs: owner answers to the Certify card questions (stage 5c, owner)
 
 - `docs/decisions/prime-held-funds-proposal.md` section 10: owner answers ND DEFRD FIX COSTS = Business expense (deferred repair in weekly installments), NE ACE 2 DEF PYMT = Business expense (deferred lease payment in weekly installments), truck = Leased from carrier. Marked pending CPA review.

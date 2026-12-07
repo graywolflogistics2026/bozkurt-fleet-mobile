@@ -57,6 +57,7 @@ import { milesSplitUpdate, readMilesSplit, type StoredMilesSplit } from '@/src/i
 import { defaultPerDiemDaysForMiles } from '@/src/tax/perDiem';
 import { carrierPayrollOf } from '@/src/import/carrierPayroll';
 import { saveCarrierPayroll } from '@/src/data/carrierPayrollSave';
+import { printedExcessMileTireToStore } from '@/src/stats/primeAccrualCrossCheck';
 
 // CATEGORY LEARNING LAYER (owner decision 2026-08-05, FULL PARITY
 // follow-up item G) — best-effort read, never blocks a save. Returns []
@@ -405,6 +406,10 @@ export async function saveExtraction(params: SaveExtractionParams): Promise<Save
       priorLabelsSeen: await fetchPriorStatementLabels(userId),
       lineDetailsDifference: lineDetailsDifference(reviewInputsOf(d)),
     });
+    // Prime lease weeks (2026-12-06): the printed EXCESS MILE/TIRE AMOUNT,
+    // for the line-vs-statement cross-check only (primeAccrualCrossCheck.ts).
+    const excessMileTire = printedExcessMileTireToStore(d);
+    if (excessMileTire != null) settlementStatement = { ...settlementStatement, printed: { ...settlementStatement.printed, excessMileTire } };
     // First appearance of an OT LOAD/UNLOAD ADVANCE, OUT OF POCKET COSTS,
     // START UP line, an unknown label, or an unmatched personal payment:
     // the whole document is flagged needs-review (the existing signal).

@@ -217,6 +217,10 @@ export type PrintedTotals = {
   // lines); 0 when no WAGE EXPENSE section is printed. Optional: absent on
   // statements stored before it (= 0).
   wages?: number;
+  // Prime lease weeks (2026-12-06): EXCESS MILE/TIRE AMOUNT, signed as
+  // printed. Written at save (aiImportSave.ts), read only by the
+  // line-vs-statement cross-check (src/stats/primeAccrualCrossCheck.ts).
+  excessMileTire?: number;
 };
 
 export type SettlementStatement = {

@@ -239,3 +239,53 @@ export function reading0116(opts: Options0116 = {}): ContentReading {
     statement: { printed: true, weekEndingRaw: opts.statementWeekEndingRaw ?? '26/01/16', rows },
   };
 }
+
+// ---- The five lease weeks with a statement (line-vs-statement cross-check,
+// owner 2026-12-06) ----------------------------------------------------------
+// REAL: every settlement total above; each week's ACCRUAL & REIMB FOR TIRE
+// EXP (= the printed EXCESS MILE/TIRE AMOUNT: 74.58, 55.96, 193.86, 30.76,
+// and 90.37 on 10/23) and 10/23's ACCRUAL EXCESS MILEAGE 16.35 (the accounts
+// page SETTLEMENT row, prime-held-funds-proposal.md section 9); the interest;
+// 10/23's RENT PAYMENT 1,274.78 = NP TRUCK PAYMENT 1,145.00 + AP APU RENTAL
+// 75.00 + ND DEFRD FIX COSTS 24.78 + NE ACE 2 DEF PYMT 30.00, and its
+// performance bond 35.00; 06/26's bond 35.00 and wage 1,274.17.
+// SYNTHETIC (never asserted as a real figure): every other settlement
+// deduction is ONE line (10/23: COMPANY STORE 2,714.26 stands in for the
+// shop, company-store and fuel lines, which were not transcribed); the
+// statement's other expenses are ONE TRACTOR FUEL line; the bond 35.00 on
+// 01/30, 02/13 and 07/17; the statement revenue is one line.
+// accrualRows false: the statement prints no accrual rows; their net is in
+// the one TRACTOR FUEL line instead (every total stays the same).
+export function leaseReadingWithStatement(w: LeaseWeek, opts: { accrualRows?: boolean } = {}): ContentReading {
+  const base = leaseReading(w);
+  const is1023 = w.weekEnding === '2026-10-23';
+  const bond = 35;
+  const ded = (code: string, description: string, amount: number): ReadSettlementLine => ({ page: 2, section: 'deduction', code, description, reference: '', amount: printed(amount), direction: 'charge' });
+  const rent = is1023 ? [ded('NP', 'TRUCK PAYMENT', 1145.0), ded('AP', 'APU RENTAL', 75.0), ded('ND', 'DEFRD FIX COSTS', 24.78), ded('NE', 'ACE 2 DEF PYMT', 30.0)] : [];
+  const rentTotal = is1023 ? 1274.78 : 0;
+  const rest = r2(w.deductions - bond - rentTotal);
+  const settlementLines: ReadSettlementLine[] = [
+    ...base.settlementLines.filter((l) => l.section !== 'deduction'),
+    ...rent,
+    ded('PB', 'PERFORMNCE BOND', bond),
+    is1023 ? ded('CS', 'COMPANY STORE', rest) : ded('NP', 'TRUCK PAYMENT', rest),
+  ];
+  // The statement's fuel line: what the settlement lines leave after the
+  // fuel tax reimbursement (10/23) / the one synthetic line (other weeks).
+  const fuel = r2(rest - w.reimbursed);
+  const tire = is1023 ? 90.37 : -w.excessMileTire;
+  const accrualNet = r2(tire - (is1023 ? 16.35 : 0));
+  const lines: PrintedLine[] = [
+    { section: 'revenue', label: 'REVENUE FROM PRIME INC.', amount: w.revenue },
+    { section: 'fuel_oil_tax', label: 'TRACTOR FUEL', amount: -(opts.accrualRows === false ? r2(fuel + accrualNet) : fuel) },
+    ...(w.wages !== 0 ? [{ section: 'misc' as const, label: 'DRIVER WAGE', amount: -w.wages }] : []),
+    ...(opts.accrualRows === false ? [] : [{ section: 'tires' as const, label: 'ACCRUAL & REIMB FOR TIRE EXP', amount: -tire }]),
+    ...(is1023 ? [{ section: 'fixed' as const, label: 'RENT PAYMENT', amount: -rentTotal }] : []),
+    { section: 'other', label: 'ACCRUAL PERFORMANCE BOND', amount: -bond },
+    ...(is1023 && opts.accrualRows !== false ? [{ section: 'other' as const, label: 'ACCRUAL EXCESS MILEAGE', amount: 16.35 }] : []),
+    { section: 'other', label: 'INTEREST INCOME FROM DEPOSIT', amount: w.interest },
+  ];
+  const totalStatement = r2(lines.reduce((s, l) => s + l.amount, 0));
+  const rows = statementRows({ lines, totals: { revenue: w.revenue }, miles: null, cashFlow: true, balanceForward: null, settlementToOperator: totalStatement });
+  return { ...base, settlementLines, statement: { ...base.statement!, rows } };
+}

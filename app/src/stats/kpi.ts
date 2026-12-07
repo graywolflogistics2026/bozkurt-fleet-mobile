@@ -92,6 +92,7 @@ import { calcPerDiemDays } from '@/src/tax/perDiem';
 import { isOrphanSettlementRow, settlementDocumentIds, type OriginRow } from '@/src/stats/ownExpenseOrigin';
 import { buildProfitExplanation, type ProfitExplanation, type WithheldLine } from '@/src/stats/profitExplainer';
 import { tollRuleByIndex, withoutCoveredTolls } from '@/src/stats/tollsSummary';
+import { primeProvenAccrualNet } from '@/src/stats/primeAccrualCrossCheck';
 
 // CROSS-CHECK TOLLS (owner 2026-11-14): the Tolls & Fees rule
 // (tollsSummary.ts) — a week's itemized tolls rows under its own toll/fee
@@ -614,7 +615,10 @@ function buildProfitBridge(args: {
         linked(allLinked.maintenanceRecords),
         countedTollsOf(linked(allLinked.deductions), linked(allLinked.tolls)),
         linked(allLinked.reimbursements)
-      ).total;
+      ).total +
+        // Prime lease accruals the settlement proves (no line row of their
+        // own): primeAccrualCrossCheck.ts; 0 for every other week.
+        primeProvenAccrualNet(settlements.find((s) => s.id === w.settlementId) ?? {}, w.ledger);
       return { settlementId: w.settlementId, weekEnding: w.weekEnding, lineExpenses, statementExpenses: w.expenses, difference: Math.round((lineExpenses - w.expenses) * 100) / 100 };
     })
     .filter((c) => Math.abs(c.difference) > 1);
