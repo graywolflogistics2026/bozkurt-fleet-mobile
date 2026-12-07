@@ -3480,5 +3480,20 @@
     "turnOffTitle": "Turn off AI features?",
     "turnOffBody": "Document reading and AI Coach will stop. Your saved data stays.",
     "turnOff": "Turn off"
+  },
+  "homeHeld": {
+    "title": "Held by carrier",
+    "bond": "Bond / emergency fund",
+    "tire": "Tire fund",
+    "priorTire": "Carried over with the truck",
+    "priorTireNote": "Ownership to confirm",
+    "added": "+{{amount}} this period",
+    "asOf": "As of {{date}}, the last imported week in this period.",
+    "noWeek": "No imported week with fund balances in this period.",
+    "tireNotTied": "The tire fund shows — when it does not match the statement's year-to-date tire total.",
+    "perDiem": "Per diem",
+    "perDiemDays_one": "{{count}} day",
+    "perDiemDays_other": "{{count}} days",
+    "perDiemNote": "Per diem is an estimated tax deduction, not cash."
   }
 }

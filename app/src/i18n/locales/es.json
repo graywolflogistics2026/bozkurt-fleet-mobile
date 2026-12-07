@@ -3480,5 +3480,20 @@
     "turnOffTitle": "¿Desactivar las funciones de IA?",
     "turnOffBody": "La lectura de documentos y AI Coach se detendrán. Sus datos guardados se conservan.",
     "turnOff": "Desactivar"
+  },
+  "homeHeld": {
+    "title": "Retenido por la transportista",
+    "bond": "Fianza / fondo de emergencia",
+    "tire": "Fondo de llantas",
+    "priorTire": "Transferido con el camión",
+    "priorTireNote": "Propiedad por confirmar",
+    "added": "+{{amount}} en este período",
+    "asOf": "Al {{date}}, la última semana importada de este período.",
+    "noWeek": "No hay semanas importadas con saldos de fondos en este período.",
+    "tireNotTied": "El fondo de llantas muestra — cuando no coincide con el total de llantas del año en el estado de cuenta.",
+    "perDiem": "Per diem",
+    "perDiemDays_one": "{{count}} día",
+    "perDiemDays_other": "{{count}} días",
+    "perDiemNote": "El per diem es una deducción fiscal estimada, no efectivo."
   }
 }

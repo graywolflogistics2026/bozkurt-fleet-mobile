@@ -54,6 +54,7 @@ import { useReferralSyncOnce } from '@/src/data/referral';
 import { Screen, ScreenTitle, Card, TappableCard, MutedText, LegalFootnote, SecondaryButton, ModalSheet, SheetTitle } from '@/src/components/ui';
 import { owedToCarrier, type OwedToCarrier } from '@/src/stats/owedToCarrier';
 import { EstimateStrip } from '@/src/components/EstimateBanner';
+import { HomeHeldFundsGroup } from '@/src/components/HomeHeldFundsGroup';
 import { useAnimatedNumber } from '@/src/components/AnimatedNumber';
 import { useFormatters } from '@/src/i18n/format';
 import { colors, radii, spacing, typography } from '@/src/theme';
@@ -1394,6 +1395,14 @@ export default function Dashboard() {
             )}
           </>
         )}
+        {/* HELD BY CARRIER + PER DIEM (owner decision 2026-12-06, display
+            only): Prime accounts with stored funds; hidden otherwise. */}
+        <HomeHeldFundsGroup
+          settlements={settlementsQuery.data ?? []}
+          truckScope={activeTruck?.id ?? null}
+          window={heroWindow}
+          perDiemDays={periodScopedCpm.kpi?.perDiemDays ?? null}
+        />
         {/* SANITY GUARDS (requirement 3) — "no data at all in this window"
             (e.g. "This Week" before any settlement has ever been
             imported) and "settlements exist but have no recorded miles"

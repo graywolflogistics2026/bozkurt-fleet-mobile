@@ -3480,5 +3480,20 @@
     "turnOffTitle": "Yapay zekâ özellikleri kapatılsın mı?",
     "turnOffBody": "Belge okuma ve AI Coach durur. Kayıtlı verileriniz kalır.",
     "turnOff": "Kapat"
+  },
+  "homeHeld": {
+    "title": "Taşıyıcıda tutulan",
+    "bond": "Teminat / acil durum fonu",
+    "tire": "Lastik fonu",
+    "priorTire": "Kamyonla devredilen",
+    "priorTireNote": "Sahiplik teyit edilecek",
+    "added": "Bu dönemde +{{amount}}",
+    "asOf": "{{date}} itibarıyla, bu dönemde içe aktarılan son hafta.",
+    "noWeek": "Bu dönemde fon bakiyeli içe aktarılmış hafta yok.",
+    "tireNotTied": "Lastik fonu, ekstrenin yılbaşından bu yana lastik toplamıyla eşleşmediğinde — gösterilir.",
+    "perDiem": "Per diem",
+    "perDiemDays_one": "{{count}} gün",
+    "perDiemDays_other": "{{count}} gün",
+    "perDiemNote": "Per diem tahmini bir vergi indirimidir, nakit değildir."
   }
 }

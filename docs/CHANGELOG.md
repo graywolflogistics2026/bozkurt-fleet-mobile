@@ -10,6 +10,13 @@ oldest-first order, i.e. read "above" as "further down this file".
 
 NEW ENTRIES: add at the top, max ~10 lines each — what changed, files,
 PENDING_SQL §, redeploys, eas update vs native build. Never in CLAUDE.md.
+## 2026-12-06 — Home: held by carrier + per diem (Prime, display only) (owner)
+
+- Under the miles tiles: Bond / emergency fund, Tire fund, Carried over with the truck (PRIOR TIRE, ownership to confirm), and a Per diem tile. Prime accounts with stored `statement.funds` only; hidden otherwise (the owner's own weeks have none).
+- `app/src/stats/primeHeldFunds.ts`: balance = the last imported week in the period, always "as of" its date; added = sum of the imported weeks. Bond: the paid balance; added = ACCRUAL PERFORMANCE BOND. Tire fund: balance + this week, shown only when it ties to TOTAL TIRES YTD to the cent, else "—". EXCESS MILE never shown as held. `funds.balanceSheet` not used.
+- Per diem: the period's days from `computeKpis()` and the existing `calcPerDiemDeduction()` (tax_year_data rate), unchanged; labelled an estimated tax deduction, not cash, with the estimates-only line.
+- Display only: no profit, net, deposit, owed, bridge or tax figure changes (dump: 43 weeks identical). The held-by-carrier card (Settlements, Cash Flow, Accountant Package) is unchanged. 7 locales (es/ru/tr/hi translated, ar/uk English). Component `HomeHeldFundsGroup.tsx`; tests `primeHeldFunds.test.ts`.
+- Ship: `eas update` only. No SQL, no Edge Function.
 ## 2026-12-06 — Prime CP CLAIMS PAYMENTS = business expense (owner)
 
 - Owner decision: CP (a claim, e.g. an accident deductible, set into weekly payments) is a business expense of the lease owner. §52/§84 had it INFORMATIONAL with no category, so on 26/10/23 the cross-check showed 100.00 (profit 967.62 and deposit 937.40 were right: statement).
