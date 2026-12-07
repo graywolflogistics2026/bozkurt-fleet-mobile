@@ -10,6 +10,12 @@ oldest-first order, i.e. read "above" as "further down this file".
 
 NEW ENTRIES: add at the top, max ~10 lines each — what changed, files,
 PENDING_SQL §, redeploys, eas update vs native build. Never in CLAUDE.md.
+## 2026-12-06 — Per diem tile on every account's Home (owner)
+
+- The Per diem tile is no longer tied to stored Prime funds: shown for every account with per diem days in the Home period, hidden when 0 or unknown (`app/src/stats/homePerDiem.ts` `homePerDiemOf()`, `HomePerDiemTile` in `HomeHeldFundsGroup.tsx`). Same calculation: days from `computeKpis()`, amount `calcPerDiemDeduction()` with tax_year_data's rate.
+- The Held-by-carrier group stays Prime-with-stored-funds only.
+- Owner's 17 real-shaped weeks (seed rate 64/day, 100%), today 2026-12-06: This Week 7 days ~$448; Last Week 7 ~$448; 1M 21 ~$1,344; 3M 77 ~$4,928; 6M 119 ~$7,616; Yearly 119 ~$7,616.
+- Display only; dump: 43 weeks identical. Ship: `eas update` only.
 ## 2026-12-06 — Home tire fund ties to TOTAL TIRES LTD (owner)
 
 - TOTAL TIRES YTD restarts every January while the tire fund carries over, so the Home tire fund would have shown "—" early in 2027. The tie now uses the LTD cell: balance + this week = TOTAL TIRES LTD to the cent, else "—".

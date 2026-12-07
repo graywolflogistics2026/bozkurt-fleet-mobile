@@ -7,29 +7,24 @@ import { useTaxYearData } from '@/src/data/taxYearData';
 import { useFormatters } from '@/src/i18n/format';
 import { localDay } from '@/src/import/printedDates';
 import { hasPrimeHeldFunds, primeHeldFunds, type HeldFundsSettlement } from '@/src/stats/primeHeldFunds';
-import { calcPerDiemDeduction } from '@/src/tax/perDiem';
+import { homePerDiemOf } from '@/src/stats/homePerDiem';
 import { colors, radii, spacing, typography } from '@/src/theme';
 
-// HELD BY CARRIER + PER DIEM ON HOME (owner decision 2026-12-06, DISPLAY
-// ONLY). Under the miles tiles, for a Prime account with stored funds
-// (statement.funds, src/stats/primeHeldFunds.ts); hidden otherwise. Per
-// diem: the period's days from computeKpis() and the existing
-// calcPerDiemDeduction() with tax_year_data's rate, unchanged.
+// HELD BY CARRIER ON HOME (owner decision 2026-12-06, DISPLAY ONLY). Under
+// the miles tiles, for a Prime account with stored funds (statement.funds,
+// src/stats/primeHeldFunds.ts); hidden otherwise.
 export function HomeHeldFundsGroup({
   settlements,
   truckScope,
   window,
-  perDiemDays,
 }: {
   settlements: HeldFundsSettlement[];
   truckScope: string | null;
   window: { startIso?: string | null; endIso?: string | null } | null;
-  perDiemDays: number | null;
 }) {
   const { t } = useTranslation();
   const router = useRouter();
   const { money, date } = useFormatters();
-  const taxYear = useTaxYearData();
   const show = useMemo(() => hasPrimeHeldFunds(settlements, truckScope), [settlements, truckScope]);
   const funds = useMemo(() => primeHeldFunds(settlements, truckScope, window), [settlements, truckScope, window]);
   if (!show) return null;
@@ -37,10 +32,7 @@ export function HomeHeldFundsGroup({
   const dash = t('common.dash');
   const amount = (n: number | null) => (n == null ? dash : money(n));
   const added = (n: number | null) => (n == null ? undefined : t('homeHeld.added', { amount: money(n) }));
-  const perDiemRate = taxYear.data?.data?.per_diem ?? null;
-  const perDiemAmount = perDiemDays != null && perDiemRate ? calcPerDiemDeduction(perDiemDays, perDiemRate) : null;
   const toSettlements = () => router.push('/(tabs)/more/settlements' as Href);
-  const toTax = () => router.push('/(tabs)/more/tax-estimator' as Href);
 
   return (
     <View style={{ marginBottom: spacing.sm }}>
@@ -54,12 +46,27 @@ export function HomeHeldFundsGroup({
         {funds.bond.asOf ? t('homeHeld.asOf', { date: date(localDay(funds.bond.asOf)) }) : t('homeHeld.noWeek')}
         {funds.weeks > 0 && funds.tire.balance == null ? ` ${t('homeHeld.tireNotTied')}` : ''}
       </MutedText>
+    </View>
+  );
+}
+
+// PER DIEM ON HOME (owner decision 2026-12-06): every account with per diem
+// days in the period (src/stats/homePerDiem.ts); hidden when 0 or unknown.
+export function HomePerDiemTile({ perDiemDays }: { perDiemDays: number | null }) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { money } = useFormatters();
+  const taxYear = useTaxYearData();
+  const perDiem = homePerDiemOf(perDiemDays, taxYear.data?.data?.per_diem ?? null);
+  if (!perDiem) return null;
+  return (
+    <View style={{ marginBottom: spacing.sm }}>
       <View style={styles.row}>
         <Tile
           label={t('homeHeld.perDiem')}
-          value={perDiemAmount == null ? dash : `~${money(perDiemAmount)}`}
-          subtext={perDiemDays == null ? undefined : t('homeHeld.perDiemDays', { count: perDiemDays })}
-          onPress={toTax}
+          value={perDiem.amount == null ? t('common.dash') : `~${money(perDiem.amount)}`}
+          subtext={t('homeHeld.perDiemDays', { count: perDiem.days })}
+          onPress={() => router.push('/(tabs)/more/tax-estimator' as Href)}
         />
       </View>
       <MutedText style={{ marginTop: -spacing.xs }} numberOfLines={2}>
