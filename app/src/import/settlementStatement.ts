@@ -6,6 +6,7 @@ import { parseInFormat, parsePrimeSettlementDate, pdfCreationDateIso, statementW
 import { readPrimeEscrow } from './primeEscrow';
 import { splitPrimeLoads } from './primeLoads';
 import { primeZeroRevenueWeek } from './primeZeroRevenue';
+import { primeFundsOf } from './primeFunds';
 import { labeledStatementTotals, STATEMENT_TOTAL_FIELDS } from './statementTotalLabels';
 import {
   STATEMENT_SECTIONS,
@@ -248,6 +249,9 @@ export type SettlementStatement = {
   // R2 YTD CONTINUITY (2026-11-03): each TOTAL/recap row's WEEKS and YTD,
   // for the informational Diagnostics line (ytdContinuity.ts). Optional.
   ytd?: import('./ytdContinuity').YtdRow[] | null;
+  // Stage 5c-1 (2026-12-06): Prime's fund rows as read (primeFunds.ts).
+  // Informational only; no number reads them. Optional.
+  funds?: import('./primeFunds').PrimeFunds | null;
   // SIMPLE IMPORT FLOW (batch D2 2.2): the statement passed the gate but
   // its line details did not reconcile, so no line rows were stored.
   linesNotSaved?: boolean;
@@ -790,6 +794,7 @@ export function buildSettlementStatement(
     dates: statementDatesOf(extraction),
     escrow: readPrimeEscrow(extraction),
     ytd: prime ? statementYtdRows(extraction) : null,
+    funds: primeFundsOf(extraction),
   };
 }
 

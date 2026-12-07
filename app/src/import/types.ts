@@ -225,6 +225,10 @@ export type ExtractedSettlement = {
     // BD/EMGCY FD and the payout line as labeled rows; the payout, balance
     // forward, miles and YTD fields below come only from these.
     recapLines?: { label?: string; weeks?: number | null; ytd?: number | null; ltd?: number | null; page?: number }[];
+    // Stage 5c-1: every account row of the accounts page, as read (the
+    // reader's shape: account, prior balance, this week, balance). Optional:
+    // readings made before it lack it.
+    accountRows?: { account: string; priorBalance: number | null; thisWeek: number | null; balance: number | null; page?: number }[];
     weekMiles?: number;
     weekTotalFreightRevenue?: number | string;
     weekTotalOtherRevenue?: number | string;

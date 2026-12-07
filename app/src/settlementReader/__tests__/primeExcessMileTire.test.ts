@@ -111,8 +111,8 @@ describe('26/10/23 through the reader: what the app shows today (report only)', 
     expect(f).toMatchObject({ status: 'pass', revenue: 4766.27, netDue: 932.62, deposited: 937.4, owedToCarrier: 0, profit: 967.62 });
     // Bridge: profit − bond 35.00 + interest 4.78 = deposit.
     expect(r2(f.profit - 35 + 4.78)).toBe(937.4);
-    // How each lease line is treated today: both accruals are unknown labels,
-    // counted as Misc (flagged unknown_line the first time).
+    // How each lease line is treated: both accruals counted as Misc. Since
+    // stage 5c-1 they are known (exact) labels: no unknown_line flag.
     const statement = buildSettlementStatement(sanitizeExtraction(t.extraction!), { savedFlagged: false, priorLabelsSeen: new Set() });
     const ledger = statementWeekOf({ id: 'preview', statement })!.ledger;
     const entry = (label: string) => ledger.find((l) => l.label === label);
@@ -120,10 +120,7 @@ describe('26/10/23 through the reader: what the app shows today (report only)', 
     expect(entry('ACCRUAL EXCESS MILEAGE')).toMatchObject({ status: 'offset', contribution: -16.35, category: 'Misc' });
     expect(entry('ACCRUAL PERFORMANCE BOND')).toMatchObject({ status: 'excluded', reason: 'escrow' });
     expect(entry('INTEREST INCOME FROM DEPOSIT')).toMatchObject({ status: 'excluded', reason: 'interest_income' });
-    expect(statement.reviewReasons).toEqual(expect.arrayContaining([
-      { reason: 'unknown_line', label: 'ACCRUAL & REIMB FOR TIRE EXP' },
-      { reason: 'unknown_line', label: 'ACCRUAL EXCESS MILEAGE' },
-    ]));
+    expect(statement.reviewReasons.filter((r) => r.reason === 'unknown_line')).toEqual([]);
   });
 });
 

@@ -123,7 +123,15 @@ const RULES: Rule[] = [
   { labels: ['INTEREST EXPENSE ON OVER DRAW'], treatment: expense('Bank & Merchant Fees') },
   // D7
   { labels: ['START UP EXCESS MILEAGE COST', 'START UP AND EXCESS MILEAGE COST'], treatment: expense('Misc', { reviewOnFirst: 'start_up_costs' }) },
+  // Stage 5c-1 (owner 2026-12-06): the lease program's fund accruals, the
+  // SAME treatment as before (an unknown label was already Misc); only the
+  // unknown_line flag goes. The tire accrual (printed 90.37-) is an expense;
+  // the excess mileage accrual (printed +16.35) offsets expenses. EXACT
+  // labels only (EXACT_ONLY below): never a near-spelling or a prefix.
+  // docs/decisions/prime-held-funds-proposal.md.
+  { labels: ['ACCRUAL REIMB FOR TIRE EXP', 'ACCRUAL EXCESS MILEAGE'], treatment: expense('Misc') },
 ];
+const EXACT_ONLY = new Set(['ACCRUAL REIMB FOR TIRE EXP', 'ACCRUAL EXCESS MILEAGE']);
 
 const RULE_BY_LABEL = new Map<string, LineTreatment>(RULES.flatMap((r) => r.labels.map((l) => [l, r.treatment] as const)));
 
@@ -132,7 +140,8 @@ const LABEL_ALIASES: Record<string, string> = {
   'INTEREST INCOME FROM DEPOST': 'INTEREST INCOME FROM DEPOSIT',
   'START UP AND EXCESS MILEAGE COST': 'START UP EXCESS MILEAGE COST',
 };
-const CANONICAL_LABELS = [...RULE_BY_LABEL.keys()].filter((l) => !(l in LABEL_ALIASES));
+// Candidates for the near-spelling / prefix match (never the EXACT_ONLY ones).
+const CANONICAL_LABELS = [...RULE_BY_LABEL.keys()].filter((l) => !(l in LABEL_ALIASES) && !EXACT_ONLY.has(l));
 
 function editDistance(a: string, b: string, max: number): number {
   if (Math.abs(a.length - b.length) > max) return max + 1;

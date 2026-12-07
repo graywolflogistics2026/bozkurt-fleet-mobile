@@ -192,6 +192,11 @@ function operatingOf(reading: ContentReading, payout: { label: string; amount: n
   const statement = total(/^TOTAL STATEMENT\b/);
   if (statement?.ytdValue != null) op.ytdTotalStatement = statement.ytdValue;
 
+  // Stage 5c-1: every account row as read (stored as fund rows, Prime only).
+  const accountRows = (reading.accounts ?? [])
+    .filter((a) => (a.account ?? '').trim() !== '')
+    .map((a) => ({ account: a.account.trim(), priorBalance: cell(a.priorBalance), thisWeek: cell(a.thisWeek), balance: cell(a.balance), page: a.page }));
+  if (accountRows.length > 0) op.accountRows = accountRows;
   const escrow = (reading.accounts ?? []).find((a) => /\bPERF|\bBOND\b|\bESCROW\b|\bEMERG|\bEMGCY\b/.test(normalizeStatementLabel(a.account)));
   if (escrow) {
     const set = (key: 'escrowPriorBalance' | 'escrowThisWeek' | 'escrowBalance' | 'escrowInterestRatePct', text: string) => {

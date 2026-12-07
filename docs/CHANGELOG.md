@@ -10,6 +10,13 @@ oldest-first order, i.e. read "above" as "further down this file".
 
 NEW ENTRIES: add at the top, max ~10 lines each — what changed, files,
 PENDING_SQL §, redeploys, eas update vs native build. Never in CLAUDE.md.
+## 2026-12-06 — Prime fund accruals known; fund rows stored as read (stage 5c-1 D3+D4, owner)
+
+- `primeStatementLines.ts`: ACCRUAL & REIMB FOR TIRE EXP and ACCRUAL EXCESS MILEAGE are known labels, EXACT only (no near-spelling/prefix match), same treatment as before (Misc; the tire accrual an expense, excess mileage an offset). Only the unknown_line flag goes.
+- New `app/src/import/primeFunds.ts` -> `settlements.statement.funds` (jsonb, no column, Prime only, informational): balance-sheet PERF BD/EMGCY FD, CASH FUND FOR EXCESS MILE, CASH FUND FOR TIRES, TOTAL ASSETS NP (WEEKS/YTD/LTD), and every accounts-page row as read (new `operating.accountRows`). The reader has no shape for the accounts page's per-fund COLUMNS, MILES or EXCESS MILEAGE COMPUTATION rows: not stored (no prompt change).
+- Unchanged proof: 42 weeks (golden 08-14, 17 owner weeks, 18 reader weeks, 5 lease weeks, 01/16) give identical gate, statement, ledger, profit and deposit to the parent commit. 10/23 profit 967.62, deposit 937.40.
+- A reading already waiting on a Certify card: the balance-sheet rows ARE stored when certified after the OTA (built in the app from the stored result_json); the accounts rows need a new read after the ai-import redeploy.
+- Ship: `npm run build:reader` (done), ai-import redeploy FIRST, then `eas update`. No SQL.
 ## 2026-12-06 — No wasted re-reads on a layout fact; plain one-line reasons (stage 5b D4+D5, owner)
 
 - `docs/decisions/prime-lease-program-weeks-proposal.md` sections 3-4. `settlementReader/machine.ts` `deterministicLayout()`: a statement_not_read whose every missing TOTAL row was copied with WEEKS printed .00 (`blank_total`), or with no statement page / TOTAL STATEMENT in the range call nor in the read (`total_not_printed`, new optional `ContentRange.noStatementFound`), fails after the first read: no automatic read, `canReadAgain()` false. A BLANK cell is not proof (a value can be dropped, 07/17 test) and still re-reads, like every other failure.

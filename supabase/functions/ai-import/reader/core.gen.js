@@ -30,9 +30,9 @@ function numOrNull(v) {
   }
   if (signs > 1) return null;
   if (!/\d/.test(s) || !PLAIN_RE.test(s)) return null;
-  const n = Number(s.replace(/,/g, ""));
-  if (!Number.isFinite(n)) return null;
-  return negative ? -n : n;
+  const n2 = Number(s.replace(/,/g, ""));
+  if (!Number.isFinite(n2)) return null;
+  return negative ? -n2 : n2;
 }
 function num(v, fallback = 0) {
   return numOrNull(v) ?? fallback;
@@ -43,13 +43,13 @@ function parseAmount(v) {
   return numOrNull(v) ?? NaN;
 }
 function printedTotal(v) {
-  const n = parseAmount(v);
-  return Number.isFinite(n) && n !== 0 ? n : null;
+  const n2 = parseAmount(v);
+  return Number.isFinite(n2) && n2 !== 0 ? n2 : null;
 }
 function sumAmounts(rows, get) {
   return (rows ?? []).reduce((sum, row) => {
-    const n = parseAmount(get(row));
-    return sum + (Number.isFinite(n) ? n : 0);
+    const n2 = parseAmount(get(row));
+    return sum + (Number.isFinite(n2) ? n2 : 0);
   }, 0);
 }
 
@@ -119,13 +119,13 @@ function partsOf(iso2) {
   if (!m) throw new Error(`Not a YYYY-MM-DD date: ${iso2}`);
   return [Number(m[1]), Number(m[2]), Number(m[3])];
 }
-var pad2 = (n) => String(n).padStart(2, "0");
+var pad2 = (n2) => String(n2).padStart(2, "0");
 function dayNumber(iso2) {
   const [y, m, d] = partsOf(iso2);
   return Date.UTC(y, m - 1, d) / DAY_MS;
 }
-function fromDayNumber(n) {
-  const d = new Date(n * DAY_MS);
+function fromDayNumber(n2) {
+  const d = new Date(n2 * DAY_MS);
   return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
 }
 function addMonthsDateOnly(iso2, months) {
@@ -333,14 +333,22 @@ var RULES = [
   { labels: ["INTEREST INCOME FROM DEPOSIT", "INTEREST INCOME FROM DEPOST"], treatment: { kind: "exclude", reason: "interest_income" } },
   { labels: ["INTEREST EXPENSE ON OVER DRAW"], treatment: expense("Bank & Merchant Fees") },
   // D7
-  { labels: ["START UP EXCESS MILEAGE COST", "START UP AND EXCESS MILEAGE COST"], treatment: expense("Misc", { reviewOnFirst: "start_up_costs" }) }
+  { labels: ["START UP EXCESS MILEAGE COST", "START UP AND EXCESS MILEAGE COST"], treatment: expense("Misc", { reviewOnFirst: "start_up_costs" }) },
+  // Stage 5c-1 (owner 2026-12-06): the lease program's fund accruals, the
+  // SAME treatment as before (an unknown label was already Misc); only the
+  // unknown_line flag goes. The tire accrual (printed 90.37-) is an expense;
+  // the excess mileage accrual (printed +16.35) offsets expenses. EXACT
+  // labels only (EXACT_ONLY below): never a near-spelling or a prefix.
+  // docs/decisions/prime-held-funds-proposal.md.
+  { labels: ["ACCRUAL REIMB FOR TIRE EXP", "ACCRUAL EXCESS MILEAGE"], treatment: expense("Misc") }
 ];
+var EXACT_ONLY = /* @__PURE__ */ new Set(["ACCRUAL REIMB FOR TIRE EXP", "ACCRUAL EXCESS MILEAGE"]);
 var RULE_BY_LABEL = new Map(RULES.flatMap((r) => r.labels.map((l) => [l, r.treatment])));
 var LABEL_ALIASES = {
   "INTEREST INCOME FROM DEPOST": "INTEREST INCOME FROM DEPOSIT",
   "START UP AND EXCESS MILEAGE COST": "START UP EXCESS MILEAGE COST"
 };
-var CANONICAL_LABELS = [...RULE_BY_LABEL.keys()].filter((l) => !(l in LABEL_ALIASES));
+var CANONICAL_LABELS = [...RULE_BY_LABEL.keys()].filter((l) => !(l in LABEL_ALIASES) && !EXACT_ONLY.has(l));
 function editDistance(a, b, max) {
   if (Math.abs(a.length - b.length) > max) return max + 1;
   let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
@@ -352,16 +360,16 @@ function editDistance(a, b, max) {
   return prev[b.length];
 }
 function canonicalStatementLabel(label) {
-  const n = normalizeStatementLabel(label);
-  if (RULE_BY_LABEL.has(n)) return LABEL_ALIASES[n] ?? n;
-  if (n.length < 10) return n;
-  const near = CANONICAL_LABELS.filter((l) => l.length >= 10 && editDistance(n, l, 2) <= 2);
+  const n2 = normalizeStatementLabel(label);
+  if (RULE_BY_LABEL.has(n2)) return LABEL_ALIASES[n2] ?? n2;
+  if (n2.length < 10) return n2;
+  const near = CANONICAL_LABELS.filter((l) => l.length >= 10 && editDistance(n2, l, 2) <= 2);
   if (near.length === 1) return near[0];
-  if (n.length >= 14 && n.split(" ").length >= 3) {
-    const prefixOf = CANONICAL_LABELS.filter((l) => l.startsWith(n));
+  if (n2.length >= 14 && n2.split(" ").length >= 3) {
+    const prefixOf = CANONICAL_LABELS.filter((l) => l.startsWith(n2));
     if (prefixOf.length === 1) return prefixOf[0];
   }
-  return n;
+  return n2;
 }
 function normalizeStatementLabel(label) {
   return label.toUpperCase().replace(/[^A-Z0-9]+/g, " ").trim();
@@ -440,11 +448,11 @@ function isPrimeCarrier(carrier) {
 }
 
 // src/import/ytdContinuity.ts
-var r2 = (n) => Math.round(n * 100) / 100;
+var r2 = (n2) => Math.round(n2 * 100) / 100;
 var numOrNull2 = (v) => {
   if (v == null || typeof v === "string" && v.trim() === "") return null;
-  const n = parseAmount(v);
-  return Number.isFinite(n) ? n : null;
+  const n2 = parseAmount(v);
+  return Number.isFinite(n2) ? n2 : null;
 };
 function statementYtdRows(extraction) {
   const op = extraction?.settlement?.operating;
@@ -628,10 +636,10 @@ function isDateGateSatisfied(check, weekEnding, confirmed) {
 
 // src/import/primeEscrow.ts
 var TOLERANCE = 0.01;
-var round2 = (n) => Math.round(n * 100) / 100;
+var round2 = (n2) => Math.round(n2 * 100) / 100;
 var unsigned = (v) => {
-  const n = printedTotal(v);
-  return n == null ? null : Math.abs(n);
+  const n2 = printedTotal(v);
+  return n2 == null ? null : Math.abs(n2);
 };
 function readPrimeEscrow(extraction) {
   const s = extraction?.settlement;
@@ -674,14 +682,14 @@ function escrowInterestCheck(extraction, prior) {
 
 // src/import/primeLoads.ts
 var TOLERANCE2 = 1;
-var round22 = (n) => Math.round(n * 100) / 100;
+var round22 = (n2) => Math.round(n2 * 100) / 100;
 var amountOf = (v) => {
-  const n = parseAmount(v);
-  return Number.isFinite(n) ? n : 0;
+  const n2 = parseAmount(v);
+  return Number.isFinite(n2) ? n2 : 0;
 };
 var milesOf = (v) => {
-  const n = Number(v);
-  return Number.isFinite(n) ? n : 0;
+  const n2 = Number(v);
+  return Number.isFinite(n2) ? n2 : 0;
 };
 var orderOf = (v) => typeof v === "string" && v.trim() ? v.trim() : null;
 function isMilelessLoad(load) {
@@ -777,10 +785,10 @@ function totalFieldOfLabel(label) {
   for (const [re, field] of TOTAL_LABELS) if (re.test(l)) return field;
   return null;
 }
-var r22 = (n) => Math.round(n * 100) / 100;
+var r22 = (n2) => Math.round(n2 * 100) / 100;
 var printed = (v) => {
-  const n = parseAmount(v);
-  return Number.isFinite(n) && n !== 0 ? n : null;
+  const n2 = parseAmount(v);
+  return Number.isFinite(n2) && n2 !== 0 ? n2 : null;
 };
 var SAME_NAMED_LINE = {
   weekTotalMiscellaneous: { section: "misc", label: "MISCELLANEOUS" },
@@ -844,6 +852,25 @@ function primeZeroRevenueWeek(extraction, totals) {
   return Math.round(totals.totalStatement * 100) === Math.round(totals.totalOperatingExpenses * 100);
 }
 
+// src/import/primeFunds.ts
+var BALANCE_SHEET_FUND = [/^PERF BD EMGCY FD$/, /^CASH FUND FOR EXCESS MILE/, /^CASH FUND FOR TIRES$/, /^TOTAL ASSETS NP$/];
+var n = (v) => typeof v === "number" && Number.isFinite(v) ? v : null;
+function primeFundsOf(extraction) {
+  const s = extraction?.settlement;
+  if (!s || !isPrimeCarrier(s.carrier)) return null;
+  const op = s.operating ?? {};
+  const seen = /* @__PURE__ */ new Set();
+  const balanceSheet = [...op.recapLines ?? [], ...op.totalLines ?? []].filter((r) => {
+    const key = normalizeStatementLabel(r.label ?? "");
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).filter((r) => BALANCE_SHEET_FUND.some((re) => re.test(normalizeStatementLabel(r.label ?? "")))).map((r) => ({ label: (r.label ?? "").trim(), weeks: n(r.weeks), ytd: n(r.ytd), ltd: n(r.ltd) }));
+  const accounts = (op.accountRows ?? []).map((a) => ({ account: a.account, priorBalance: n(a.priorBalance), thisWeek: n(a.thisWeek), balance: n(a.balance) }));
+  if (balanceSheet.length === 0 && accounts.length === 0) return null;
+  return { balanceSheet, accounts };
+}
+
 // src/import/settlementStatement.ts
 var LINE_SUM_CHECKS = [
   "revenueLines",
@@ -886,7 +913,7 @@ var SECTION_TOTAL_KEY = {
 function asSection(v) {
   return typeof v === "string" && STATEMENT_SECTIONS.includes(v) ? v : null;
 }
-var round23 = (n) => Math.round(n * 100) / 100;
+var round23 = (n2) => Math.round(n2 * 100) / 100;
 function buildPrimeStatementCheck(extraction) {
   if (!extraction || extraction.docType !== "settlement" || !extraction.settlement) return null;
   const s = extraction.settlement;
@@ -1202,7 +1229,8 @@ function buildSettlementStatement(extraction, options) {
     unit: extraction.settlement?.unit?.trim() || null,
     dates: statementDatesOf(extraction),
     escrow: readPrimeEscrow(extraction),
-    ytd: prime ? statementYtdRows(extraction) : null
+    ytd: prime ? statementYtdRows(extraction) : null,
+    funds: primeFundsOf(extraction)
   };
 }
 function statementDatesOf(extraction) {
@@ -1459,7 +1487,7 @@ function calcTrueProfit(settlements, deductions, fuelPurchases, maintenanceRecor
 // src/import/primeExcessMileTire.ts
 var ACCOUNTS_LABEL = /^EXCESS MILE TIRE\b/;
 var RECAP_LABEL = /^NET XS MI TIRE\b/;
-var cents = (n) => Math.round(n * 100);
+var cents = (n2) => Math.round(n2 * 100);
 function printedValues(rows, re) {
   return rows.filter((r) => re.test(normalizeStatementLabel(r.label ?? ""))).map((r) => numOrNull(r.amount)).filter((v) => v != null);
 }
@@ -1581,10 +1609,10 @@ var GROUPS = [
   { group: "performance_bond", codes: ["PB"], statementLabels: ["ACCRUAL PERFORMANCE BOND"], bySize: true }
 ];
 var TOLERANCE4 = 1;
-var round24 = (n) => Math.round(n * 100) / 100;
+var round24 = (n2) => Math.round(n2 * 100) / 100;
 var amountOf2 = (v) => {
-  const n = parseAmount(v);
-  return Number.isFinite(n) ? n : 0;
+  const n2 = parseAmount(v);
+  return Number.isFinite(n2) ? n2 : 0;
 };
 var codeOf = (d) => (d.code ?? "").trim().toUpperCase();
 var MAX_FEE_PER_ADVANCE_LINE = 2.55;
@@ -1866,9 +1894,9 @@ function sanitizeExtractionDates(extraction, now = /* @__PURE__ */ new Date()) {
 }
 
 // src/tax/perDiem.ts
-function clampPerDiemDays(n) {
-  if (!Number.isFinite(n)) return 0;
-  return Math.max(0, Math.min(7, Math.round(n)));
+function clampPerDiemDays(n2) {
+  if (!Number.isFinite(n2)) return 0;
+  return Math.max(0, Math.min(7, Math.round(n2)));
 }
 function defaultPerDiemDaysForMiles(totalMiles) {
   return (totalMiles ?? 0) > 0 ? 7 : 0;
@@ -2226,8 +2254,8 @@ function classifyMilesLabel(rawLabel) {
   return { kind: "ignored", word: null };
 }
 function positive(v) {
-  const n = typeof v === "number" ? v : numOrNull(v == null ? null : String(v));
-  return n != null && Number.isFinite(n) && n >= 0 ? n : null;
+  const n2 = typeof v === "number" ? v : numOrNull(v == null ? null : String(v));
+  return n2 != null && Number.isFinite(n2) && n2 >= 0 ? n2 : null;
 }
 function primeSplit(loads) {
   let loaded = 0;
@@ -2350,7 +2378,7 @@ var SECTION_FIELD = {
   fixed: "weekTotalFixedCost",
   other: "weekTotalOtherIncomeAndExpense"
 };
-var r23 = (n) => Math.round(n * 100) / 100;
+var r23 = (n2) => Math.round(n2 * 100) / 100;
 function diagnosePrimeBlocks(extraction, priorLabelsSeen = /* @__PURE__ */ new Set()) {
   const s = extraction?.settlement;
   if (!s || !isPrimeCarrier(s.carrier) || !s.operating) return [];
@@ -2463,7 +2491,7 @@ function withTypedStatementLines(extraction, answers) {
 
 // src/import/settlementGate.ts
 var PREVIEW_ID2 = "gate-preview";
-var r24 = (n) => Math.round(n * 100) / 100;
+var r24 = (n2) => Math.round(n2 * 100) / 100;
 var PRIME_MISREAD_DATE_ISSUES = ["unreadable", "print_gap", "statement_week_differs", "pdf_created_far", "pages_differ"];
 function fail(reason, failures = [], details = []) {
   return { status: "fail", reason, failures: failures.length > 0 ? failures : [reason], ...details.length > 0 ? { details } : {} };
@@ -2862,11 +2890,11 @@ function totalCost(entries) {
 }
 
 // src/settlementReader/toExtraction.ts
-var r25 = (n) => Math.round(n * 100) / 100;
+var r25 = (n2) => Math.round(n2 * 100) / 100;
 function cell(text) {
   if (text == null || String(text).trim() === "") return null;
-  const n = parseAmount(String(text));
-  return Number.isFinite(n) ? r25(n) : null;
+  const n2 = parseAmount(String(text));
+  return Number.isFinite(n2) ? r25(n2) : null;
 }
 var SUMMARY_LABEL = {
   grossRevenue: /^TOTAL REV(ENUE)?\b/,
@@ -2981,6 +3009,8 @@ function operatingOf(reading, payout) {
   if (revenue?.ytdValue != null) op.ytdTotalRevenue = revenue.ytdValue;
   const statement = total(/^TOTAL STATEMENT\b/);
   if (statement?.ytdValue != null) op.ytdTotalStatement = statement.ytdValue;
+  const accountRows = (reading.accounts ?? []).filter((a) => (a.account ?? "").trim() !== "").map((a) => ({ account: a.account.trim(), priorBalance: cell(a.priorBalance), thisWeek: cell(a.thisWeek), balance: cell(a.balance), page: a.page }));
+  if (accountRows.length > 0) op.accountRows = accountRows;
   const escrow = (reading.accounts ?? []).find((a) => /\bPERF|\bBOND\b|\bESCROW\b|\bEMERG|\bEMGCY\b/.test(normalizeStatementLabel(a.account)));
   if (escrow) {
     const set = (key, text) => {
@@ -3187,11 +3217,11 @@ function verdictOf(extraction, ctx) {
   const questions = profitLinesToAsk(sanitized).map((q) => ({ label: q.label, printed: q.printed }));
   return questions.length > 0 ? { state: "needs_input", questions } : { state: "ready" };
 }
-var r26 = (n) => Math.round(n * 100) / 100;
+var r26 = (n2) => Math.round(n2 * 100) / 100;
 function explainMismatch(reading, failure) {
   const details = failure.details ?? (failure.check != null && failure.printed != null && failure.read != null ? [{ check: failure.check, printed: failure.printed, read: failure.read }] : []);
   const isTotal = (label) => /^(SUB)?TOTAL\b/i.test(label.trim());
-  const hasCents = (n) => n != null && Math.round(Math.abs(n) * 100) % 100 !== 0;
+  const hasCents = (n2) => n2 != null && Math.round(Math.abs(n2) * 100) % 100 !== 0;
   const printedFigures = [
     ...(reading.summary ?? []).map((r) => ({ label: r.label.trim(), amount: cell(r.amount) })),
     ...(reading.statement?.rows ?? []).map((r) => ({ label: r.label.trim(), amount: cell(r.weeks), total: isTotal(r.label) })).filter((r) => r.total || hasCents(r.amount)),
@@ -3206,7 +3236,7 @@ function explainMismatch(reading, failure) {
       const row = printedFigures.find((x) => r26(x.amount) === r26(d.printed)) ?? printedFigures.find((x) => r26(Math.abs(x.amount)) === size);
       return { check: d.check, difference, label: row?.label ?? d.check, amount: size, kind: "sign" };
     }
-    const same = (n) => r26(Math.abs(n));
+    const same = (n2) => r26(Math.abs(n2));
     const hit = printedFigures.find((x) => same(x.amount) === difference && same(x.amount) !== same(d.printed) && same(x.amount) !== same(d.read));
     if (hit) return { check: d.check, difference, label: hit.label, amount: same(hit.amount), kind: "equals" };
   }
