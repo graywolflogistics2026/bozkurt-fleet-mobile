@@ -5,6 +5,7 @@ import { statementYtdRows } from './ytdContinuity';
 import { parseInFormat, parsePrimeSettlementDate, pdfCreationDateIso, statementWeekRawOf, type DateFormat } from './printedDates';
 import { readPrimeEscrow } from './primeEscrow';
 import { splitPrimeLoads } from './primeLoads';
+import { primeZeroRevenueWeek } from './primeZeroRevenue';
 import { labeledStatementTotals, STATEMENT_TOTAL_FIELDS } from './statementTotalLabels';
 import {
   STATEMENT_SECTIONS,
@@ -76,6 +77,10 @@ export type StatementCheckId =
   | 'milesMatch'
   // The statement page's week ending = the settlement's week ending.
   | 'statementWeekEnding'
+  // Stage 5b R2: a negative week with no cash-flow section and no payout:
+  // TOTAL STATEMENT + balance forward = NET AMOUNT DUE UNIT + interest +
+  // balance forward (what the owner owes Prime).
+  | 'owedToCarrier'
   | 'requiredTotals'
   // Two pages printed different values for the same statement total
   // (page-by-page reading, chunking.ts mergeConflicts) — never trusted.
@@ -141,7 +146,7 @@ export function isGateCheck(check: Pick<StatementCheck, 'id' | 'path'>): boolean
 }
 
 // Totals the gate needs read; missing -> the gate fails (never skipped).
-export type GateMissing = 'totalRevenue' | 'totalOperatingExpenses' | 'totalStatement' | 'settlementToOperator' | 'variableCosts' | 'fixedCost' | 'statementWeekEnding';
+export type GateMissing = 'netDue' | 'totalRevenue' | 'totalOperatingExpenses' | 'totalStatement' | 'settlementToOperator' | 'variableCosts' | 'fixedCost' | 'statementWeekEnding';
 
 export type PrimeStatementCheckResult = {
   lines: StatementLine[];
@@ -357,6 +362,9 @@ export function buildPrimeStatementCheck(extraction: Extraction | null | undefin
     totalCashFlow: labeled.weekTotalCashFlow,
   };
   if (totals.settlementToOperator == null) totals.settlementToOperator = printedTotal(infoRows.settlement_to_operator);
+  // Stage 5b R1: a zero-revenue week (every printed revenue place .00, no
+  // revenue value anywhere, TOTAL STATEMENT = TOTAL OPERATING EXPENSES).
+  if (totals.totalRevenue == null && primeZeroRevenueWeek(extraction, totals)) totals.totalRevenue = 0;
 
   const checks: StatementCheck[] = [];
   const add = (id: StatementCheckId, expected: number | null, actual: number | null, tolerance = DOLLAR_TOLERANCE) => {
@@ -410,6 +418,16 @@ export function buildPrimeStatementCheck(extraction: Extraction | null | undefin
   const cashFlowValue = totals.totalCashFlow ?? cashFlow;
   const negativeWeek = cashFlowValue != null && cashFlowValue < 0;
   add('settlementToOperator', totals.settlementToOperator, cashFlowValue);
+  // Stage 5b R2 (owner 2026-12-06): a negative week that prints no cash-flow
+  // section, no SETTLEMENT TO OPERATOR and no payout ties the statement to
+  // the settlement's printed net due instead: owed to carrier = −TOTAL
+  // STATEMENT only when TOTAL STATEMENT (+ balance forward) = NET AMOUNT DUE
+  // UNIT + interest (+ balance forward). Net due not read -> gate missing.
+  const noCashFlowNegative = negativeWeek && totals.totalCashFlow == null && totals.settlementToOperator == null && totals.directDeposit == null;
+  const netDueRead = printedTotal(s.netPay);
+  if (noCashFlowNegative && cashFlow != null && netDueRead != null) {
+    add('owedToCarrier', cashFlow, netDueRead + printedInterestNetOf(extraction) + (totals.priorWeekBalanceForward ?? 0));
+  }
   add('directDeposit', totals.directDeposit, totals.settlementToOperator ?? cashFlowValue);
   add('grossMatches', totals.totalRevenue, printedTotal(s.grossRevenue));
   add('milesMatch', totals.miles, printedTotal(s.totalMiles), MILES_TOLERANCE);
@@ -467,6 +485,7 @@ export function buildPrimeStatementCheck(extraction: Extraction | null | undefin
     !!ran('statementTotal')?.passed && !!(ran('totalCashFlow')?.passed || ran('settlementToOperator')?.passed || ran('directDeposit')?.passed) && !chainFailed;
   const blocking = (c: StatementCheck) => isGateCheck(c) && !(printedTotalsTie && SUBTOTAL_CHECKS.includes(c.id));
   const gateMissing = primeGateMissing(totals, lines, weekCheck != null, negativeWeek).filter((m) => !(printedTotalsTie && (m === 'variableCosts' || m === 'fixedCost')));
+  if (noCashFlowNegative && netDueRead == null) gateMissing.push('netDue');
   const gatePassed = gateMissing.length === 0 && checks.filter(blocking).every((c) => c.passed);
   const warnings = checks.filter((c) => !blocking(c) && !c.passed);
   return {

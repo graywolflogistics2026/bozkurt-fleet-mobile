@@ -694,6 +694,7 @@
       "grossMatches": "TOTAL REVENUE = settlement brütü",
       "milesMatch": "Tablodaki MILES = settlement milleri",
       "statementWeekEnding": "Tablonun hafta sonu tarihi = settlement hafta sonu tarihi",
+      "owedToCarrier": "TOTAL STATEMENT = net ödenecek + faiz (taşıyıcıya borç, nakit akışı bölümü yok)",
       "requiredTotals": "Gelir, faaliyet gideri ve tablo toplamları basılı (3 üzerinden)",
       "mergeConflict": "Aynı toplam iki sayfada farklı okundu"
     },
@@ -751,7 +752,8 @@
       "settlementToOperator": "SETTLEMENT TO OPERATOR",
       "variableCosts": "değişken maliyet satırları",
       "fixedCost": "sabit maliyet satırları",
-      "statementWeekEnding": "tablonun hafta sonu tarihi"
+      "statementWeekEnding": "tablonun hafta sonu tarihi",
+      "netDue": "NET AMOUNT DUE UNIT"
     },
     "group": {
       "tractor_fuel": "Çekici yakıtı",
@@ -3316,6 +3318,7 @@
       "settlementToOperator": "SETTLEMENT TO OPERATOR",
       "directDeposit": "Payout (recap)",
       "statementWeekEnding": "Statement week ending",
+      "owedToCarrier": "Taşıyıcıya borç (TOTAL STATEMENT ile NET AMOUNT DUE UNIT)",
       "grossMatches": "TOTAL REVENUE",
       "netDueMismatch": "NET AMOUNT DUE UNIT",
       "netDue": "Net due",

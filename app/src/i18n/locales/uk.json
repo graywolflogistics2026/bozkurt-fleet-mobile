@@ -694,6 +694,7 @@
       "grossMatches": "TOTAL REVENUE = settlement gross",
       "milesMatch": "Statement MILES = settlement miles",
       "statementWeekEnding": "Statement week ending = settlement week ending",
+      "owedToCarrier": "TOTAL STATEMENT = net due + interest (owed to carrier, no cash-flow section)",
       "requiredTotals": "Revenue, operating expenses and statement totals printed (of 3)",
       "mergeConflict": "The same total was read differently on two pages"
     },
@@ -751,7 +752,8 @@
       "settlementToOperator": "SETTLEMENT TO OPERATOR",
       "variableCosts": "variable cost lines",
       "fixedCost": "fixed cost lines",
-      "statementWeekEnding": "the statement's week ending"
+      "statementWeekEnding": "the statement's week ending",
+      "netDue": "NET AMOUNT DUE UNIT"
     },
     "group": {
       "tractor_fuel": "Tractor fuel",
@@ -3316,6 +3318,7 @@
       "settlementToOperator": "SETTLEMENT TO OPERATOR",
       "directDeposit": "Payout (recap)",
       "statementWeekEnding": "Statement week ending",
+      "owedToCarrier": "Owed to carrier (TOTAL STATEMENT vs NET AMOUNT DUE UNIT)",
       "grossMatches": "TOTAL REVENUE",
       "netDueMismatch": "NET AMOUNT DUE UNIT",
       "netDue": "Net due",

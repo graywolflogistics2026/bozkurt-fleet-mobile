@@ -694,6 +694,7 @@
       "grossMatches": "TOTAL REVENUE = إجمالي settlement",
       "milesMatch": "MILES في الكشف = أميال settlement",
       "statementWeekEnding": "نهاية أسبوع الكشف = نهاية أسبوع settlement",
+      "owedToCarrier": "TOTAL STATEMENT = net due + interest (owed to carrier, no cash-flow section)",
       "requiredTotals": "مجاميع الإيراد ومصروفات التشغيل والكشف مطبوعة (من 3)",
       "mergeConflict": "قُرئ الإجمالي نفسه بشكل مختلف في صفحتين"
     },
@@ -751,7 +752,8 @@
       "settlementToOperator": "SETTLEMENT TO OPERATOR",
       "variableCosts": "بنود التكاليف المتغيرة",
       "fixedCost": "بنود التكاليف الثابتة",
-      "statementWeekEnding": "نهاية أسبوع الكشف"
+      "statementWeekEnding": "نهاية أسبوع الكشف",
+      "netDue": "NET AMOUNT DUE UNIT"
     },
     "group": {
       "tractor_fuel": "وقود الجرار",
@@ -3316,6 +3318,7 @@
       "settlementToOperator": "SETTLEMENT TO OPERATOR",
       "directDeposit": "Payout (recap)",
       "statementWeekEnding": "Statement week ending",
+      "owedToCarrier": "Owed to carrier (TOTAL STATEMENT vs NET AMOUNT DUE UNIT)",
       "grossMatches": "TOTAL REVENUE",
       "netDueMismatch": "NET AMOUNT DUE UNIT",
       "netDue": "Net due",

@@ -10,6 +10,13 @@ oldest-first order, i.e. read "above" as "further down this file".
 
 NEW ENTRIES: add at the top, max ~10 lines each — what changed, files,
 PENDING_SQL §, redeploys, eas update vs native build. Never in CLAUDE.md.
+## 2026-12-06 — Prime zero-revenue first week and negative week without cash flow (stage 5b R1+R2, owner)
+
+- `docs/decisions/prime-lease-program-weeks-proposal.md` D1+D2. New `app/src/import/primeZeroRevenue.ts` (Prime only): TOTAL REVENUE = 0 is derived only when at least two printed revenue rows of the settlement pages (TOTAL REV, the recap revenue) are all .00 / NO ENTRY, no revenue value appears anywhere (lines, loads, statement revenue lines and TOTALs), and TOTAL STATEMENT = TOTAL OPERATING EXPENSES to the cent. Works whether or not a blank TOTAL REVENUE row was copied.
+- `settlementStatement.ts` `buildPrimeStatementCheck()` uses it; `settlementReconciliation.ts` runs the net-due identity with gross 0 on such a week.
+- R2: new blocking check `owedToCarrier` on a negative week with no TOTAL CASH FLOW, no SETTLEMENT TO OPERATOR and no payout: TOTAL STATEMENT + balance forward = NET AMOUNT DUE UNIT + interest + balance forward. Net due not read -> gate missing `netDue`. Owner week 07/24 (workbook fixture) now runs it and passes to the cent; no number changes.
+- 26/01/16 (fixture `primeLeaseWeeks.ts` `reading0116()`): pass, revenue 0, owed to carrier 408.11, profit −1,477.88. Every "must still fail" case fails named. New strings in 7 locales.
+- Ship: `npm run build:reader` (done), ai-import redeploy FIRST, then `eas update`. No SQL.
 ## 2026-12-06 — Prime EXCESS MILE/TIRE AMOUNT in the net-due identity (stage 5a, owner)
 
 - Lease-program weeks print EXCESS MILE/TIRE AMOUNT (accounts page) between GROSS AMOUNT DUE UNIT and NET AMOUNT DUE UNIT, and again in the recap as NET XS MI/TIRE/MI INC. Two device imports (01/30, 02/13) failed as rule_gap for it.

@@ -819,6 +819,31 @@ function labeledStatementTotals(op, lines) {
   return { values, byLabel: false, conflicts };
 }
 
+// src/import/primeZeroRevenue.ts
+var REVENUE_ROW = /\bREV(ENUE)?\b/;
+var NO_ENTRY = /\bNO ENTRY\b/i;
+var REVENUE_TOTAL_FIELDS = /* @__PURE__ */ new Set(["weekTotalRevenue", "weekTotalFreightRevenue", "weekTotalOtherRevenue"]);
+var printedZero = (v) => typeof v === "string" && NO_ENTRY.test(v) || numOrNull(v) === 0;
+var zeroOrAbsent = (v) => v == null || v === "" || numOrNull(v) === 0;
+function primeZeroRevenueSettlement(s) {
+  if (!s || !isPrimeCarrier(s.carrier)) return false;
+  const rows = (s.settlementTotalLines ?? []).filter((r) => REVENUE_ROW.test(normalizeStatementLabel(r.label ?? "")));
+  if (rows.length < 2 || !rows.every((r) => printedZero(r.amount))) return false;
+  if (!zeroOrAbsent(s.grossRevenue)) return false;
+  if ((s.revenueItems ?? []).some((r) => !zeroOrAbsent(r.amount))) return false;
+  if ((s.loads ?? []).some((l) => !zeroOrAbsent(l.revenue))) return false;
+  return true;
+}
+function primeZeroRevenueWeek(extraction, totals) {
+  const s = extraction.settlement;
+  if (!primeZeroRevenueSettlement(s)) return false;
+  const op = s.operating ?? {};
+  if ((op.lines ?? []).some((l) => l.section === "revenue" && !zeroOrAbsent(l.amount))) return false;
+  if ((op.totalLines ?? []).some((t2) => REVENUE_TOTAL_FIELDS.has(totalFieldOfLabel(t2.label) ?? "") && !zeroOrAbsent(t2.amount))) return false;
+  if (totals.totalStatement == null || totals.totalOperatingExpenses == null) return false;
+  return Math.round(totals.totalStatement * 100) === Math.round(totals.totalOperatingExpenses * 100);
+}
+
 // src/import/settlementStatement.ts
 var LINE_SUM_CHECKS = [
   "revenueLines",
@@ -908,6 +933,7 @@ function buildPrimeStatementCheck(extraction) {
     totalCashFlow: labeled.weekTotalCashFlow
   };
   if (totals.settlementToOperator == null) totals.settlementToOperator = printedTotal(infoRows.settlement_to_operator);
+  if (totals.totalRevenue == null && primeZeroRevenueWeek(extraction, totals)) totals.totalRevenue = 0;
   const checks = [];
   const add = (id, expected, actual, tolerance = DOLLAR_TOLERANCE) => {
     if (expected == null || actual == null) return;
@@ -944,6 +970,11 @@ function buildPrimeStatementCheck(extraction) {
   const cashFlowValue = totals.totalCashFlow ?? cashFlow;
   const negativeWeek = cashFlowValue != null && cashFlowValue < 0;
   add("settlementToOperator", totals.settlementToOperator, cashFlowValue);
+  const noCashFlowNegative = negativeWeek && totals.totalCashFlow == null && totals.settlementToOperator == null && totals.directDeposit == null;
+  const netDueRead = printedTotal(s.netPay);
+  if (noCashFlowNegative && cashFlow != null && netDueRead != null) {
+    add("owedToCarrier", cashFlow, netDueRead + printedInterestNetOf(extraction) + (totals.priorWeekBalanceForward ?? 0));
+  }
   add("directDeposit", totals.directDeposit, totals.settlementToOperator ?? cashFlowValue);
   add("grossMatches", totals.totalRevenue, printedTotal(s.grossRevenue));
   add("milesMatch", totals.miles, printedTotal(s.totalMiles), MILES_TOLERANCE);
@@ -967,6 +998,7 @@ function buildPrimeStatementCheck(extraction) {
   const printedTotalsTie = !!ran("statementTotal")?.passed && !!(ran("totalCashFlow")?.passed || ran("settlementToOperator")?.passed || ran("directDeposit")?.passed) && !chainFailed;
   const blocking = (c) => isGateCheck(c) && !(printedTotalsTie && SUBTOTAL_CHECKS.includes(c.id));
   const gateMissing = primeGateMissing(totals, lines, weekCheck != null, negativeWeek).filter((m) => !(printedTotalsTie && (m === "variableCosts" || m === "fixedCost")));
+  if (noCashFlowNegative && netDueRead == null) gateMissing.push("netDue");
   const gatePassed = gateMissing.length === 0 && checks.filter(blocking).every((c) => c.passed);
   const warnings = checks.filter((c) => !blocking(c) && !c.passed);
   return {
@@ -1474,7 +1506,7 @@ function checkSettlementReconciliation(extraction) {
   }
   const s = extraction.settlement;
   const issues = [];
-  const gross = printedTotal(s.grossRevenue);
+  const gross = printedTotal(s.grossRevenue) ?? (primeZeroRevenueSettlement(s) ? 0 : null);
   const statedDeductions = printedTotal(s.totalDeductions);
   const statedReimbursements = printedTotal(s.reimbursements);
   const netDue = printedTotal(s.netPay);
@@ -2849,7 +2881,7 @@ var WAGE_LABEL = {
 };
 var CHARGE_TOTAL_FIELDS = /* @__PURE__ */ new Set(["totalDeductions", "totalWageExpense", "totalDeductionsFromSettlements"]);
 var inConvention = (field, v) => CHARGE_TOTAL_FIELDS.has(field) ? Math.abs(v) : v;
-var NO_ENTRY = /\bNO ENTRY\b/i;
+var NO_ENTRY2 = /\bNO ENTRY\b/i;
 var PAYOUT_LABEL = /\bDIRECT DEPOSIT\b|\bLOADED ON (A )?CARD\b|^AMOUNT LOADED\b/;
 function signedLineAmount(line) {
   const v = cell(line.amount);
@@ -2993,7 +3025,7 @@ function readingToExtraction(reading, meta) {
     if (!row) continue;
     const v = cell(row.amount);
     if (v != null) s[field] = inConvention(field, v);
-    else if (field === "totalWageExpense" && NO_ENTRY.test(row.amount ?? "")) s[field] = 0;
+    else if (field === "totalWageExpense" && NO_ENTRY2.test(row.amount ?? "")) s[field] = 0;
   }
   const payoutRow = summaryRow(PAYOUT_LABEL);
   if (payoutRow) {

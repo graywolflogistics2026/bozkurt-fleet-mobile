@@ -2,6 +2,7 @@ import type { Extraction } from './types';
 import { parseAmount, printedTotal, sumAmounts } from './amount';
 import { resolveFuelRows } from '@/src/stats/trueProfit';
 import { primeExcessMileTireOf } from './primeExcessMileTire';
+import { primeZeroRevenueSettlement } from './primeZeroRevenue';
 import { printedBalanceForwardOf, printedDepositOf, printedInterestNetOf, settlementWagesOf } from './settlementStatement';
 export { settlementWagesOf };
 
@@ -89,7 +90,9 @@ export function checkSettlementReconciliation(extraction: Extraction | null | un
   const s = extraction.settlement;
   const issues: ReconciliationIssue[] = [];
 
-  const gross = printedTotal(s.grossRevenue);
+  // Stage 5b R1: a Prime zero-revenue week (TOTAL REV and the recap revenue
+  // both printed .00, no revenue value anywhere) runs the identities with 0.
+  const gross = printedTotal(s.grossRevenue) ?? (primeZeroRevenueSettlement(s) ? 0 : null);
   const statedDeductions = printedTotal(s.totalDeductions);
   const statedReimbursements = printedTotal(s.reimbursements);
   const netDue = printedTotal(s.netPay);

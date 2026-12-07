@@ -699,6 +699,7 @@
       "grossMatches": "TOTAL REVENUE = settlement सकल",
       "milesMatch": "स्टेटमेंट MILES = settlement मील",
       "statementWeekEnding": "स्टेटमेंट का सप्ताह-अंत = settlement का सप्ताह-अंत",
+      "owedToCarrier": "TOTAL STATEMENT = शुद्ध देय + ब्याज (कैरियर का बकाया, कैश फ्लो खंड नहीं)",
       "requiredTotals": "राजस्व, परिचालन व्यय और स्टेटमेंट योग छपे (3 में से)",
       "mergeConflict": "The same total was read differently on two pages"
     },
@@ -756,7 +757,8 @@
       "settlementToOperator": "SETTLEMENT TO OPERATOR",
       "variableCosts": "परिवर्तनीय लागत लाइनें",
       "fixedCost": "स्थिर लागत लाइनें",
-      "statementWeekEnding": "स्टेटमेंट का सप्ताह-अंत"
+      "statementWeekEnding": "स्टेटमेंट का सप्ताह-अंत",
+      "netDue": "NET AMOUNT DUE UNIT"
     },
     "group": {
       "tractor_fuel": "ट्रैक्टर ईंधन",
@@ -3316,6 +3318,7 @@
       "settlementToOperator": "SETTLEMENT TO OPERATOR",
       "directDeposit": "Payout (recap)",
       "statementWeekEnding": "Statement week ending",
+      "owedToCarrier": "कैरियर का बकाया (TOTAL STATEMENT बनाम NET AMOUNT DUE UNIT)",
       "grossMatches": "TOTAL REVENUE",
       "netDueMismatch": "NET AMOUNT DUE UNIT",
       "netDue": "Net due",

@@ -694,6 +694,7 @@
       "grossMatches": "TOTAL REVENUE = bruto del settlement",
       "milesMatch": "MILES del estado = millas del settlement",
       "statementWeekEnding": "Fin de semana del estado = fin de semana del settlement",
+      "owedToCarrier": "TOTAL STATEMENT = neto a pagar + intereses (adeudado al transportista, sin sección de flujo de caja)",
       "requiredTotals": "Totales de ingresos, gastos operativos y del estado impresos (de 3)",
       "mergeConflict": "El mismo total se leyó distinto en dos páginas"
     },
@@ -751,7 +752,8 @@
       "settlementToOperator": "SETTLEMENT TO OPERATOR",
       "variableCosts": "líneas de costos variables",
       "fixedCost": "líneas de costos fijos",
-      "statementWeekEnding": "el fin de semana del estado de cuenta"
+      "statementWeekEnding": "el fin de semana del estado de cuenta",
+      "netDue": "NET AMOUNT DUE UNIT"
     },
     "group": {
       "tractor_fuel": "Combustible del tractor",
@@ -3316,6 +3318,7 @@
       "settlementToOperator": "SETTLEMENT TO OPERATOR",
       "directDeposit": "Payout (recap)",
       "statementWeekEnding": "Statement week ending",
+      "owedToCarrier": "Adeudado al transportista (TOTAL STATEMENT frente a NET AMOUNT DUE UNIT)",
       "grossMatches": "TOTAL REVENUE",
       "netDueMismatch": "NET AMOUNT DUE UNIT",
       "netDue": "Net due",

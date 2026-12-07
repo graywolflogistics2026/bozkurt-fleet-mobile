@@ -694,6 +694,7 @@
       "grossMatches": "TOTAL REVENUE = валовой доход settlement",
       "milesMatch": "MILES отчёта = мили settlement",
       "statementWeekEnding": "Конец недели в отчёте = конец недели settlement",
+      "owedToCarrier": "TOTAL STATEMENT = к выплате + проценты (долг перевозчику, без раздела движения денег)",
       "requiredTotals": "Напечатаны итоги дохода, операционных расходов и отчёта (из 3)",
       "mergeConflict": "Один и тот же итог прочитан по-разному на двух страницах"
     },
@@ -751,7 +752,8 @@
       "settlementToOperator": "SETTLEMENT TO OPERATOR",
       "variableCosts": "строки переменных расходов",
       "fixedCost": "строки постоянных расходов",
-      "statementWeekEnding": "конец недели в отчёте"
+      "statementWeekEnding": "конец недели в отчёте",
+      "netDue": "NET AMOUNT DUE UNIT"
     },
     "group": {
       "tractor_fuel": "Топливо тягача",
@@ -3316,6 +3318,7 @@
       "settlementToOperator": "SETTLEMENT TO OPERATOR",
       "directDeposit": "Payout (recap)",
       "statementWeekEnding": "Statement week ending",
+      "owedToCarrier": "Долг перевозчику (TOTAL STATEMENT и NET AMOUNT DUE UNIT)",
       "grossMatches": "TOTAL REVENUE",
       "netDueMismatch": "NET AMOUNT DUE UNIT",
       "netDue": "Net due",

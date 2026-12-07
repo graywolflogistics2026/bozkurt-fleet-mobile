@@ -134,3 +134,108 @@ export function leaseReading(w: LeaseWeek, opts: LeaseOptions = {}): ContentRead
     statement: { printed: true, weekEndingRaw: yymmdd(iso), rows },
   };
 }
+
+// ---- 26/01/16: the first week (stage 5b R1 + R2) -------------------------
+// Real (owner, verified from the page images 2026-12-06): every amount
+// below, the blank statement revenue labels, no CASH FLOW section, WEEKS IN
+// SERVICE 1, the balance-sheet rows. Assumed (not transcribed): the
+// settlement line CODES, the recap row LABELS (e.g. "TOTAL REVENUE FROM
+// SETTLEMENTS"), the label of the warranty repair credit, and the revenue
+// labels' exact names (their values are blank).
+export type Options0116 = {
+  // The model also copied the blank TOTAL REVENUE row (the reader drops it).
+  blankTotalRevenueRow?: boolean;
+  recapRevenueLabel?: string;
+  // Text overrides, by summary label / statement label.
+  summary?: Record<string, string | null>;
+  statement?: Record<string, string | null>;
+  statementWeekEndingRaw?: string;
+  extraRevenueLine?: string;
+};
+
+export function reading0116(opts: Options0116 = {}): ContentReading {
+  const sum = (label: string, amount: string, page: number): ReadSummaryRow[] => {
+    const v = opts.summary && label in opts.summary ? opts.summary[label] : amount;
+    return v == null ? [] : [{ page, label, amount: v }];
+  };
+  const recapRevenue = opts.recapRevenueLabel ?? 'TOTAL REVENUE FROM SETTLEMENTS';
+  const summary: ReadSummaryRow[] = [
+    ...sum('TOTAL REV', 'NO ENTRY FOR THIS RUN', 1),
+    ...sum('TOTAL REIMBURSED', '2,579.72', 1),
+    ...sum('TOTAL DEDUCTIONS FROM TRUCK', '2,987.83', 2),
+    ...sum('GROSS AMOUNT DUE UNIT', '408.11-', 3),
+    ...sum('EXCESS MILE/TIRE AMOUNT', '.00', 3),
+    ...sum('NET AMOUNT DUE UNIT', '408.11-', 3),
+    ...sum(recapRevenue, '.00', 3),
+    ...sum('TOTAL REIMBURSEMENTS FROM SETTLEMENTS', '2,579.72', 3),
+    ...sum('TOTAL DEDUCTIONS FROM SETTLEMENTS', '2,987.83-', 3),
+    ...sum('NET CHARGES FROM SETTLEMENTS', '408.11-', 3),
+    ...sum('NET XS MI/TIRE/MI INC', '.00', 3),
+    ...sum('SETTLEMENT GROSS DUE TO/FROM OWNER', '408.11-', 3),
+  ];
+  const line = (page: number, section: ReadSettlementLine['section'], code: string, description: string, amount: string, direction: ReadSettlementLine['direction']): ReadSettlementLine => ({ page, section, code, description, reference: '', amount, direction });
+  const settlementLines: ReadSettlementLine[] = [
+    ...(opts.extraRevenueLine ? [line(1, 'revenue', 'RV', 'TRIP REVENUE', opts.extraRevenueLine, 'credit')] : []),
+    line(1, 'reimbursement', 'NU', 'SETUP PRIOR TIRE FUND', '1,002.67', 'credit'),
+    line(1, 'reimbursement', 'WR', 'WARRANTY REIMB INVOICE', '372.28', 'credit'),
+    line(1, 'reimbursement', 'WA', 'ADVANCE', '1,204.77', 'credit'),
+    line(2, 'deduction', 'NU', 'SETUP PRIOR TIRE FUND', '1,002.67', 'charge'),
+    line(2, 'deduction', 'CS', 'COMPANY STORE', '21.60', 'charge'),
+    line(2, 'deduction', 'CS', 'COMPANY STORE', '1,204.77', 'charge'),
+    line(2, 'deduction', 'CS', 'COMPANY STORE', '43.24', 'charge'),
+    line(2, 'deduction', 'RO', 'SHOP INVOICE', '372.28', 'charge'),
+    line(2, 'deduction', 'RO', 'SHOP INVOICE', '117.59', 'charge'),
+    line(2, 'deduction', 'AS', 'ACCOUNTING SERV', '50.00', 'charge'),
+    line(2, 'deduction', 'AS', 'ACCOUNTING SERV', '8.50', 'charge'),
+    line(2, 'deduction', 'NQ', 'Navigation Charge', '6.50', 'charge'),
+    line(2, 'deduction', 'OW', 'OWNER OCCUP ACC', '25.68', 'charge'),
+    line(2, 'deduction', 'PB', 'PERFORMNCE BOND', '35.00', 'charge'),
+    line(2, 'deduction', 'WA', 'ADVANCE REPAYMENT', '100.00', 'charge'),
+  ];
+  const row = (page: number, label: string, weeks: string, ytd = '') => {
+    const v = opts.statement && label in opts.statement ? opts.statement[label] : weeks;
+    return v == null ? [] : [{ page, label, weeks: v, ytd, ltd: '' }];
+  };
+  const rows = [
+    ...row(5, 'REVENUE FROM PRIME INC.', ''),
+    ...row(5, 'FUEL SURCG BILL', ''),
+    ...row(5, 'MILES', ''),
+    ...(opts.blankTotalRevenueRow ? row(5, 'TOTAL REVENUE', '') : []),
+    ...row(5, 'WARRANTY REIMBURSEMENT', '372.28'),
+    ...row(5, 'RO PARTS/REPAIR', '489.87-'),
+    ...row(5, 'TOTAL EQUIPMENT REPAIR AND MAINT.', '117.59-'),
+    ...row(5, 'MISCELLANEOUS', '6.50-'),
+    ...row(5, 'ADVANCES', '1,104.77'),
+    ...row(5, 'COMPANY STORE', '1,269.61-'),
+    ...row(5, 'TOTAL MISCELLANEOUS', '171.34-'),
+    ...row(5, 'TOTAL VARIABLE COSTS', '288.93-'),
+    ...row(6, 'STATEMENT PREPARATION', '58.50-'),
+    ...row(6, 'OPERATOR OCCUP ACC', '25.68-'),
+    ...row(6, 'TOTAL FIXED COST', '84.18-'),
+    ...row(6, 'ACCRUAL PERFORMANCE BOND', '35.00-'),
+    ...row(6, 'TOTAL OTHER INCOME AND EXPENSE', '35.00-'),
+    ...row(6, 'TOTAL OPERATING EXPENSES', '408.11-'),
+    ...row(6, 'TOTAL STATEMENT OF INCOME & EXPENSE', '408.11-'),
+    ...row(6, 'WEEKS IN SERVICE', '1'),
+    ...row(6, 'PERF BD/EMGCY FD', '', '35.00'),
+    ...row(6, 'CASH FUND FOR TIRES', '1,002.67'),
+    ...row(6, 'ASSETS TRANSFERRED', '1,002.67-'),
+    ...row(6, 'TOTAL ASSETS NP', '1,037.67'),
+    ...row(6, 'DUE TO CARRIER', '408.11'),
+  ];
+  return {
+    docType: 'settlement',
+    carrier: 'PRIME INC.',
+    unit: '',
+    driverName: '',
+    settlementDateRaw: '26/01/16',
+    printDateRaw: '1/15/26',
+    settlementLines,
+    summary,
+    loads: [],
+    milesLines: [],
+    fuelPurchases: [],
+    accounts: [],
+    statement: { printed: true, weekEndingRaw: opts.statementWeekEndingRaw ?? '26/01/16', rows },
+  };
+}
