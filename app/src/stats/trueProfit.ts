@@ -2,6 +2,7 @@ import { classIsOutOfProfit } from '@/src/import/lineClass';
 import type { Deduction, Settlement } from '@/src/types/db';
 import { weekStartFromEnding } from '@/src/stats/cashFlowTrend';
 import { withoutCoveredTolls } from '@/src/stats/tollsSummary';
+import { maintenanceNotPaired, type PairableMaintenance } from '@/src/stats/repairInvoicePairing';
 import { statementWeekOf, type StatementSettlement, type StatementWeek } from '@/src/stats/statementRoute';
 
 // TRUE-PROFIT CONSISTENCY (owner decision 2026-07-31, follow-up to the
@@ -128,7 +129,7 @@ export type CanonicalFuel = {
   fuel_type?: string | null;
   purchase_date?: string | null;
 };
-type CanonicalMaintenance = { cost: number | null };
+type CanonicalMaintenance = PairableMaintenance;
 type CanonicalToll = { amount: number | null };
 export type CanonicalDeduction = {
   amount: number | null;
@@ -140,6 +141,7 @@ export type CanonicalDeduction = {
   settlement_id?: string | null;
   description?: string | null;
   ded_date?: string | null;
+  code?: string | null;
 };
 // REIMBURSEMENTS OFFSET EXPENSES (golden settlement pass, owner decision
 // 2026-10-13, every carrier): a reimbursement repays a cost the business
@@ -267,7 +269,9 @@ export function canonicalExpenseBreakdown(
 ): CanonicalExpenseBreakdown {
   const deductionsTotal = deductions.filter(reducesTrueProfit).reduce((sum, d) => sum + Number(d.amount ?? 0), 0);
   const fuelTotal = resolveFuelRows(fuelPurchases, deductions).counted.reduce((sum, r) => sum + r.cost, 0);
-  const maintenanceTotal = maintenanceRecords.reduce((sum, m) => sum + Number(m.cost ?? 0), 0);
+  // A settlement's attached repair invoice is the detail of its withheld
+  // repair line, never a second cost (repairInvoicePairing.ts).
+  const maintenanceTotal = maintenanceNotPaired(maintenanceRecords, deductions).reduce((sum, m) => sum + Number(m.cost ?? 0), 0);
   const tollsTotal = tolls.reduce((sum, t) => sum + Number(t.amount ?? 0), 0);
   const reimbursementsTotal = sumReimbursements(reimbursements);
   return {

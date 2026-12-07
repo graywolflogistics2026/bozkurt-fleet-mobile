@@ -343,3 +343,28 @@ test('26/10/23 as printed (sub-blocks): line rows saved, no statement_warning, n
   expect(k.bridge.crossChecks).toEqual([]);
   expect([r2(k.net), r2(k.deposits), k.bridge.difference]).toEqual([967.62, 937.4, 0]);
 });
+
+// REPAIR INVOICE PAIRING (owner 2026-12-06), 26/07/17 shape: the SH
+// "Inv# ..." 15.00 line is part of the week's withheld lines, and the
+// attached invoice was ALSO saved as a maintenance row (source settlement).
+// Computed live from stored rows: no re-import.
+test('26/07/17 shape: the attached invoice row is the SH line\'s detail; line side drops 15.00, no cross-check', async () => {
+  const store = await save(leaseWeek('2026-07-17'));
+  const s = store.settlements[0];
+  expect(kpi(store, '2026-07-17').bridge.crossChecks).toEqual([]);
+  // Split 15.00 of a counted line into the SH invoice line (the statement still ties).
+  const host = store.deductions.find((d: any) => Number(d.amount) > 15 && (d.economic_class === 'EXPENSE_VARIABLE' || d.economic_class === 'EXPENSE_FIXED') && d.category !== 'Fuel & DEF' && !/\bINV/i.test(d.description ?? ''));
+  expect(host).toBeDefined();
+  host.amount = r2(host.amount - 15);
+  store.deductions.push({ id: 'sh', user_id: USER, truck_id: TRUCK, settlement_id: s.id, ded_date: '2026-07-17', code: 'SH', description: 'Inv# 001060-3534498', amount: 15, category: null, source: 'settlement', tax_deductible: false, economic_class: 'EXPENSE_VARIABLE', direction: 'charge' });
+  expect(kpi(store, '2026-07-17').bridge.crossChecks).toEqual([]);
+  const invoice = { id: 'm1', user_id: USER, truck_id: TRUCK, settlement_id: s.id, service_date: '2026-07-17', description: 'WASH EQUIPMENT', cost: 15, source: 'settlement', invoice_number: null };
+  store.maintenance_records = [invoice];
+  const k = kpi(store, '2026-07-17');
+  expect(k.bridge.crossChecks).toEqual([]);
+  // The same row entered by the owner (not from the settlement) still counts.
+  store.maintenance_records = [{ ...invoice, source: 'manual' }];
+  expect(kpi(store, '2026-07-17').bridge.crossChecks.map((c) => c.difference)).toEqual([15]);
+  // Profit is the statement's either way.
+  expect(r2(k.net)).toBe(r2(kpi(store, '2026-07-17').net));
+});

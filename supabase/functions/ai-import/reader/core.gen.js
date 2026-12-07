@@ -139,6 +139,64 @@ function weekdayOf(iso2) {
   return ((dayNumber(iso2) + 4) % 7 + 7) % 7;
 }
 
+// src/stats/repairInvoicePairing.ts
+var NEVER_IN_PROFIT = /* @__PURE__ */ new Set(["Meals (per diem covered)", "Advance Repayment", "Escrow & Deposits"]);
+var REPAIR_CATEGORIES = /* @__PURE__ */ new Set(["Maintenance & Repairs", "Major Repairs & Overhauls", "Truck Wash & Detailing"]);
+var INVOICE_TOKEN = /\bINV(OICE)?\b/i;
+var cents = (n2) => Math.round(Number(n2 ?? 0) * 100);
+var alnum = (s) => (s ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+function isRepairCandidate(d) {
+  if (!d.settlement_id || d.source !== "settlement") return false;
+  if (cents(d.amount) <= 0) return false;
+  if (NEVER_IN_PROFIT.has(d.category ?? "")) return false;
+  if (classIsOutOfProfit(d.economic_class)) return false;
+  return REPAIR_CATEGORIES.has(d.category ?? "") || INVOICE_TOKEN.test(d.description ?? "");
+}
+function isInvoiceRow(m) {
+  return !!m.settlement_id && m.source === "settlement" && cents(m.cost) > 0;
+}
+var MIN_INVOICE_CHARS = 6;
+function pairedInvoiceRows(maintenance, deductions) {
+  const paired = /* @__PURE__ */ new Set();
+  const bySettlement = /* @__PURE__ */ new Map();
+  for (const m of maintenance) {
+    if (!isInvoiceRow(m)) continue;
+    const g = bySettlement.get(m.settlement_id) ?? { rows: [], deds: [] };
+    g.rows.push(m);
+    bySettlement.set(m.settlement_id, g);
+  }
+  for (const d of deductions) {
+    if (!isRepairCandidate(d)) continue;
+    const g = bySettlement.get(d.settlement_id);
+    if (g) g.deds.push(d);
+  }
+  for (const { rows, deds } of bySettlement.values()) {
+    const usedDeds = /* @__PURE__ */ new Set();
+    for (const m of rows) {
+      const inv = alnum(m.invoice_number);
+      if (inv.length < MIN_INVOICE_CHARS) continue;
+      const hits = deds.filter((d) => !usedDeds.has(d) && alnum(d.description).includes(inv));
+      if (hits.length !== 1) continue;
+      usedDeds.add(hits[0]);
+      paired.add(m);
+    }
+    const openRows = rows.filter((m) => !paired.has(m));
+    const openDeds = deds.filter((d) => !usedDeds.has(d));
+    for (const m of openRows) {
+      const c = cents(m.cost);
+      const sameRows = openRows.filter((x) => cents(x.cost) === c);
+      const sameDeds = openDeds.filter((d) => cents(d.amount) === c);
+      if (sameRows.length !== 1 || sameDeds.length !== 1) continue;
+      paired.add(m);
+    }
+  }
+  return paired;
+}
+function maintenanceNotPaired(maintenance, deductions) {
+  const paired = pairedInvoiceRows(maintenance, deductions);
+  return paired.size === 0 ? maintenance : maintenance.filter((m) => !paired.has(m));
+}
+
 // src/import/paymentMethods.ts
 var PAYMENT_METHODS = [
   "Business Checking",
@@ -1442,7 +1500,7 @@ function sumReimbursements(reimbursements) {
 function canonicalExpenseBreakdown(deductions, fuelPurchases, maintenanceRecords, tolls, reimbursements) {
   const deductionsTotal = deductions.filter(reducesTrueProfit).reduce((sum, d) => sum + Number(d.amount ?? 0), 0);
   const fuelTotal = resolveFuelRows(fuelPurchases, deductions).counted.reduce((sum, r) => sum + r.cost, 0);
-  const maintenanceTotal = maintenanceRecords.reduce((sum, m) => sum + Number(m.cost ?? 0), 0);
+  const maintenanceTotal = maintenanceNotPaired(maintenanceRecords, deductions).reduce((sum, m) => sum + Number(m.cost ?? 0), 0);
   const tollsTotal = tolls.reduce((sum, t2) => sum + Number(t2.amount ?? 0), 0);
   const reimbursementsTotal = sumReimbursements(reimbursements);
   return {
@@ -1487,7 +1545,7 @@ function calcTrueProfit(settlements, deductions, fuelPurchases, maintenanceRecor
 // src/import/primeExcessMileTire.ts
 var ACCOUNTS_LABEL = /^EXCESS MILE TIRE\b/;
 var RECAP_LABEL = /^NET XS MI TIRE\b/;
-var cents = (n2) => Math.round(n2 * 100);
+var cents2 = (n2) => Math.round(n2 * 100);
 function printedValues(rows, re) {
   return rows.filter((r) => re.test(normalizeStatementLabel(r.label ?? ""))).map((r) => numOrNull(r.amount)).filter((v) => v != null);
 }
@@ -1497,7 +1555,7 @@ function primeExcessMileTireOf(s) {
   const accountsAll = printedValues(rows, ACCOUNTS_LABEL);
   const recapAll = printedValues(rows, RECAP_LABEL);
   const all = [...accountsAll, ...recapAll];
-  const conflict = all.some((v) => cents(v) !== cents(all[0]));
+  const conflict = all.some((v) => cents2(v) !== cents2(all[0]));
   const accounts = accountsAll[0] ?? null;
   const recap = recapAll[0] ?? null;
   return { amount: accounts ?? recap ?? 0, accounts, recap, conflict };

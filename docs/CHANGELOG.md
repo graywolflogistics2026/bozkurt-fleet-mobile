@@ -10,6 +10,12 @@ oldest-first order, i.e. read "above" as "further down this file".
 
 NEW ENTRIES: add at the top, max ~10 lines each — what changed, files,
 PENDING_SQL §, redeploys, eas update vs native build. Never in CLAUDE.md.
+## 2026-12-06 — Repair invoice counted once: attached invoice = detail of its withheld line (owner)
+
+- A repair invoice stapled behind a settlement is read as a maintenance row (source settlement) while the same invoice is a withheld deduction (Prime SH "Inv# ..."). New `app/src/stats/repairInvoicePairing.ts`: inside one settlement, such a row is the detail of a withheld repair-type deduction (repair category or "INV" in its text, reduces profit) by the same invoice number (6+ characters), else by the same amount with exactly one of each. One-to-one; never deleted.
+- A paired row is left out of the line-side sum (`trueProfit.ts` `canonicalExpenseBreakdown()`, so profit for line-route weeks and the cross-check) and of CPM (`cpm.ts`). 26/07/17 (statement-backed): the 15.00 cross-check disappears. A line-route week with both rows: expenses 30 -> 15 (no real week has it: aggregate SELECT found 0).
+- Dump: 43 weeks identical. Accountant Package not touched (separate report).
+- trueProfit.ts is in the reader bundle (reviewVerdict.ts lineRouteProfit()): `npm run build:reader` done; ai-import redeploy NEEDED (script). Then `eas update`. No SQL.
 ## 2026-12-06 — Home: held by carrier + per diem (Prime, display only) (owner)
 
 - Under the miles tiles: Bond / emergency fund, Tire fund, Carried over with the truck (PRIOR TIRE, ownership to confirm), and a Per diem tile. Prime accounts with stored `statement.funds` only; hidden otherwise (the owner's own weeks have none).

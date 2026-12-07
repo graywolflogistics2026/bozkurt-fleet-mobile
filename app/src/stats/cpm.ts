@@ -41,6 +41,7 @@ export function ppmColor(ppm: number): 'green' | 'orange' | 'red' {
 // CPM every screen should read from.
 import { reducesTrueProfit, resolveFuelRows, sumReimbursements, type CanonicalFuel, type CanonicalReimbursement } from '@/src/stats/trueProfit';
 import type { StatementWeek } from '@/src/stats/statementRoute';
+import { maintenanceNotPaired, type PairableMaintenance } from '@/src/stats/repairInvoicePairing';
 import { isVehiclePurchaseOneOff, isMajorRepairOverhaul } from '@/src/import/category';
 
 export type CpmCostType = 'fixed' | 'variable';
@@ -185,7 +186,7 @@ type CpmFuel = CanonicalFuel;
 // overhaul or a truck purchase logged directly as a maintenance_records
 // row, never as a deductions row, had NO exclusion at all and could spike
 // CPM to something meaningless).
-type CpmMaintenance = { cost: number | null; description?: string | null; service_type?: string | null };
+type CpmMaintenance = PairableMaintenance & { description?: string | null; service_type?: string | null };
 type CpmToll = { amount: number | null };
 
 // Shared so a caller (Scorecard) can decide whether to even ask
@@ -281,8 +282,9 @@ export function calcCanonicalCpm(
   // isMajorRepairOverhaul()/isVehiclePurchaseOneOff() text+amount rules
   // the deductions loop already uses, over the maintenance row's own
   // description+service_type text.
+  // Same repair-invoice pairing as profit (repairInvoicePairing.ts).
   let maintTotal = 0;
-  for (const m of maintenanceRecords) {
+  for (const m of maintenanceNotPaired(maintenanceRecords, deductions)) {
     const amount = Number(m.cost ?? 0);
     if (!amount) continue;
     const text = [m.description, m.service_type].filter(Boolean).join(' ');
