@@ -10,6 +10,11 @@ oldest-first order, i.e. read "above" as "further down this file".
 
 NEW ENTRIES: add at the top, max ~10 lines each — what changed, files,
 PENDING_SQL §, redeploys, eas update vs native build. Never in CLAUDE.md.
+## 2026-12-06 — Docs: Prime fund columns evidence; Certify card quick questions report (stage 5c, owner)
+
+- `docs/decisions/prime-held-funds-proposal.md` section 9: the accounts page's per-fund SETTLEMENT/BALANCE rows for five weeks, the tire accrual = 0.035 × miles TRUNCATED (4 of 5 weeks prove truncation), YTD 4,496.90 vs 4,497.01 (41 weeks of truncation). Section 3 corrected: an accounts-page figure equal to the line does not prove a pure deposit; proposed proof P1-P4, else "not calculated".
+- Section 10 (report only): where "A few quick questions" come from, the codes that trigger them (ND, NE: not in the map; NP: TRUCK_PAYMENT), where answers are stored (per user + carrier; per truck), and that no answer changes profit, the bridge, the escrow card or the tax estimate for a statement-backed Prime week. D3/D4 marked done; D1, D5, D6, D7 open.
+- No code. Ship: none.
 ## 2026-12-06 — Prime fund accruals known; fund rows stored as read (stage 5c-1 D3+D4, owner)
 
 - `primeStatementLines.ts`: ACCRUAL & REIMB FOR TIRE EXP and ACCRUAL EXCESS MILEAGE are known labels, EXACT only (no near-spelling/prefix match), same treatment as before (Misc; the tire accrual an expense, excess mileage an offset). Only the unknown_line flag goes.
