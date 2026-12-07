@@ -275,7 +275,7 @@ but the labels and code letters themselves are not guessed.
 | 126 | NC |  | NPI CLEARING | (generic) | — | — | **INFORMATIONAL** | Prime clearing account |
 | 127 | NP |  | TRUCK PAYMENT | Truck/Trailer Payments | Yes | chargeback | **TRUCK_PAYMENT** | D10: leased -> EXPENSE_FIXED (Lease & Rent); financed -> REPAYMENT; unknown -> asked once |
 | 128 | NT |  | CUR TIRE FUND | Escrow & Deposits | No | chargeback | **REFUNDABLE_FUND** | D8: tire fund contribution |
-| 129 | NU |  | PRI TIRE FUND | Escrow & Deposits | No | chargeback | **REFUNDABLE_FUND** | D8: tire fund movement; as a credit = held balance down, no profit effect |
+| 129 | NU |  | PRI TIRE FUND | Escrow & Deposits | No | chargeback | **REFUNDABLE_FUND** | D8: tire fund movement; as a credit = held balance down, no profit effect. Lease start SETUP PRIOR TIRE FUND (owner 2026-12-07): the prior period's tire cost, charged and refunded the same week, NOT the owner's money; never a held fund on Home |
 | 130 | NX |  | EXCESS MILES | Truck/Trailer Payments | Yes | chargeback | **EXPENSE_VARIABLE** | D10 |
 | 131 | OA |  | OPER WORK COMP | Insurance—Health | Yes | chargeback | **EXPENSE_FIXED** | operator work comp insurance |
 | 132 | OC |  | O/O CLOSING B/FWD | (generic) | — | — | **INFORMATIONAL** | owner operator closing balance forward |

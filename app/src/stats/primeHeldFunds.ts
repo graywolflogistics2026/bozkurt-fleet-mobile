@@ -15,8 +15,10 @@
 //   the whole fund (the lease's first calendar year), so a later year shows
 //   "—" until the week is imported again. Added in a period = the weekly
 //   "this week".
-// - PRIOR TIRE: carried over with the truck (ownership to confirm), its own
-//   line, never added into the tire fund.
+// - PRIOR TIRE: NOT the owner's money (owner decision 2026-12-07). It is
+//   the prior period's tire cost, charged and refunded in the lease's first
+//   week (SETUP PRIOR TIRE FUND, net 0), before his lease. Never shown and
+//   never added into the bond or the tire fund; the stored row is kept.
 // - EXCESS MILE is an accrued cost, never a held fund: not shown.
 // funds.balanceSheet is not used (the reader does not return those rows).
 //
@@ -41,7 +43,6 @@ export type FundFigure = { balance: number | null; added: number | null; asOf: s
 export type PrimeHeldFunds = {
   bond: FundFigure;
   tire: FundFigure;
-  priorTire: { balance: number | null; asOf: string | null };
   // Imported weeks with stored funds inside the period.
   weeks: number;
 };
@@ -55,7 +56,6 @@ const find = (s: HeldFundsSettlement, re: RegExp) => accountsOf(s).find((a) => r
 
 const BOND = /\bPERF|\bBOND\b|\bEMER|\bEMGCY\b|\bESCROW\b/;
 const CURRENT_TIRE = /\bCURRENT TIRE\b|\bCUR TIRE\b/;
-const PRIOR_TIRE = /\bPRIOR TIRE\b/;
 
 const hasFunds = (s: HeldFundsSettlement) => isPrimeCarrier(s.carrier) && accountsOf(s).length > 0;
 const inScope = (s: HeldFundsSettlement, truckScope: string | null) => truckScope == null || s.truck_id === truckScope || s.truck_id == null;
@@ -140,7 +140,6 @@ export function primeHeldFunds(
   const empty: PrimeHeldFunds = {
     bond: { balance: null, added: null, asOf: null },
     tire: { balance: null, added: null, asOf: null },
-    priorTire: { balance: null, asOf: null },
     weeks: 0,
   };
   if (rows.length === 0) return empty;
@@ -154,7 +153,6 @@ export function primeHeldFunds(
   const sumAll = (values: (number | null)[]): number | null => (values.some((v) => v == null) ? null : r2(values.reduce<number>((a, v) => a + (v as number), 0)));
 
   const bondBalances = latestOf.map((s) => find(s, BOND)?.balance ?? null);
-  const priorBalances = latestOf.map((s) => find(s, PRIOR_TIRE)?.balance ?? null).filter((v): v is number => v != null);
   return {
     bond: { balance: sumAll(bondBalances), added: sumAll(rows.map(bondAddedOf)), asOf },
     tire: {
@@ -163,7 +161,6 @@ export function primeHeldFunds(
       added: rows.some((s) => tireEndOf(s) == null) ? null : sumAll(rows.map((s) => find(s, CURRENT_TIRE)?.thisWeek ?? null)),
       asOf,
     },
-    priorTire: { balance: priorBalances.length > 0 ? r2(priorBalances.reduce((a, v) => a + v, 0)) : null, asOf: priorBalances.length > 0 ? asOf : null },
     weeks: rows.length,
   };
 }

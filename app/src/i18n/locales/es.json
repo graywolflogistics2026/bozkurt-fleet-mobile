@@ -3485,8 +3485,6 @@
     "title": "Retenido por la transportista",
     "bond": "Fianza / fondo de emergencia",
     "tire": "Fondo de llantas",
-    "priorTire": "Transferido con el camión",
-    "priorTireNote": "Propiedad por confirmar",
     "added": "+{{amount}} en este período",
     "asOf": "Al {{date}}, la última semana importada de este período.",
     "noWeek": "No hay semanas importadas con saldos de fondos en este período.",

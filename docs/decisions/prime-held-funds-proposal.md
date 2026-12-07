@@ -288,6 +288,14 @@ Likely reading (to confirm with Prime or the contract):
   covers part of D6, without lease-purchase.
 - D7. SETUP PRIOR TIRE FUND (first week, 1,002.67 in and out): an opening
   fund transfer, never profit. **Recommend: confirm with D1.**
+  **Owner decision 2026-12-07:** the prior tire fund is NOT the lease
+  owner's money. It is the prior period's tire cost, charged to him and
+  refunded in the same settlement (REIMBURSEMENT +1,002.67, DEDUCTION NU
+  -1,002.67, net 0) because it was before his lease. The balance sheet
+  lists it under PRIOR OPERATOR FUNDS (ASSETS TRANSFERRED 1,002.67); the
+  ACCOUNTS page PRIOR TIRE ADJUSTMENTS 1,002.67 never changes later.
+  Home no longer shows it (the "carried over with the truck" line is
+  removed); the stored rows are kept. Contract pages still pending.
 
 
 ## 9. Accounts page per fund column (owner's page check, 2026-12-06)
@@ -310,6 +318,8 @@ BALANCE row (10/23): excess mile 494.00, current tire 4,406.53, prior tire
 1,002.67.
 - 4,406.53 + 90.37 = 4,496.90 = the balance sheet's CASH FUND FOR TIRES.
 - The prior tire fund 1,002.67 is the SETUP PRIOR TIRE FUND of 01/16.
+  Not the owner's money (owner decision 2026-12-07, D7); never shown on
+  Home and never inside the bond or the tire fund.
 
 The tire accrual is 0.035 × the week's miles, TRUNCATED to the cent
 (checked here):

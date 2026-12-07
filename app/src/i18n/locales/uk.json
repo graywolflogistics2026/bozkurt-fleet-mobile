@@ -3485,8 +3485,6 @@
     "title": "Held by carrier",
     "bond": "Bond / emergency fund",
     "tire": "Tire fund",
-    "priorTire": "Carried over with the truck",
-    "priorTireNote": "Ownership to confirm",
     "added": "+{{amount}} this period",
     "asOf": "As of {{date}}, the last imported week in this period.",
     "noWeek": "No imported week with fund balances in this period.",

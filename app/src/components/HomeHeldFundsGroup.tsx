@@ -40,7 +40,6 @@ export function HomeHeldFundsGroup({
       <View style={styles.row}>
         <Tile label={t('homeHeld.bond')} value={amount(funds.bond.balance)} subtext={added(funds.bond.added)} onPress={toSettlements} />
         <Tile label={t('homeHeld.tire')} value={amount(funds.tire.balance)} subtext={added(funds.tire.added)} onPress={toSettlements} />
-        <Tile label={t('homeHeld.priorTire')} value={amount(funds.priorTire.balance)} subtext={t('homeHeld.priorTireNote')} onPress={toSettlements} />
       </View>
       <MutedText style={{ marginTop: -spacing.xs, marginBottom: spacing.sm }} numberOfLines={2}>
         {funds.bond.asOf ? t('homeHeld.asOf', { date: date(localDay(funds.bond.asOf)) }) : t('homeHeld.noWeek')}

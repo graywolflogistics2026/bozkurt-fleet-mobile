@@ -28,12 +28,11 @@ const W0717 = week('a', '2026-07-17', { bond: 945, tire: 2557.28, tireWeek: 30.7
 const W1023 = week('b', '2026-10-23', { bond: 1435, tire: 4406.53, tireWeek: 90.37, tiresYtd: -4496.9, excess: [494, -16.35] });
 const ALL = { startIso: '2026-01-01', endIso: '2026-12-31' };
 
-test('one week (10/23): bond 1,435.00 (+35.00), tire fund 4,406.53 + 90.37 = 4,496.90 (+90.37), prior tire 1,002.67; excess mile never held', () => {
+test('one week (10/23): bond 1,435.00 (+35.00), tire fund 4,406.53 + 90.37 = 4,496.90 (+90.37), prior tire and excess mile never held', () => {
   const f = primeHeldFunds([W1023], 't', { startIso: '2026-10-17', endIso: '2026-10-23' });
   expect(f).toEqual({
     bond: { balance: 1435, added: 35, asOf: '2026-10-23' },
     tire: { balance: 4496.9, added: 90.37, asOf: '2026-10-23' },
-    priorTire: { balance: 1002.67, asOf: '2026-10-23' },
     weeks: 1,
   });
 });
@@ -62,7 +61,6 @@ test('a period with no imported week: every figure "—"', () => {
   expect(primeHeldFunds([W0717, W1023], 't', { startIso: '2026-08-01', endIso: '2026-08-31' })).toEqual({
     bond: { balance: null, added: null, asOf: null },
     tire: { balance: null, added: null, asOf: null },
-    priorTire: { balance: null, asOf: null },
     weeks: 0,
   });
 });
@@ -129,4 +127,18 @@ describe('statementLtdRows (stored at save)', () => {
     ]);
     expect(statementLtdRows(ext('ACME TRUCKING'))).toEqual([]);
   });
+});
+
+// PRIOR TIRE IS NOT THE OWNER'S MONEY (owner decision 2026-12-07): the lease
+// start set-up (1,002.67, charged and refunded the first week) is kept in the
+// stored rows but never shown and never inside the bond or the tire fund.
+test('the prior tire fund is in neither total: same values with it, without it, or changed', () => {
+  const withoutPrior = (w: typeof W1023) => ({ ...w, statement: { ...w.statement, funds: { ...w.statement.funds, accounts: w.statement.funds.accounts.filter((a: { account: string }) => a.account !== 'PRIOR TIRE') } } });
+  const priorChanged = (w: typeof W1023) => ({ ...w, statement: { ...w.statement, funds: { ...w.statement.funds, accounts: w.statement.funds.accounts.map((a: { account: string }) => (a.account === 'PRIOR TIRE' ? acct('PRIOR TIRE', 99999.99, 5) : a)) } } });
+  const expected = { bond: { balance: 1435, added: 35, asOf: '2026-10-23' }, tire: { balance: 4496.9, added: 90.37, asOf: '2026-10-23' }, weeks: 1 };
+  const win = { startIso: '2026-10-17', endIso: '2026-10-23' };
+  // The stored 10/23 row still carries PRIOR TIRE 1,002.67.
+  expect(W1023.statement.funds.accounts).toContainEqual(acct('PRIOR TIRE', 1002.67));
+  for (const w of [W1023, withoutPrior(W1023), priorChanged(W1023)]) expect(primeHeldFunds([w], 't', win)).toEqual(expected);
+  expect(Object.keys(primeHeldFunds([W1023], 't', win))).toEqual(['bond', 'tire', 'weeks']);
 });

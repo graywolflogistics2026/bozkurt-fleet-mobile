@@ -10,6 +10,10 @@ oldest-first order, i.e. read "above" as "further down this file".
 
 NEW ENTRIES: add at the top, max ~10 lines each — what changed, files,
 PENDING_SQL §, redeploys, eas update vs native build. Never in CLAUDE.md.
+## 2026-12-07 — Home: prior tire fund removed from Held by carrier (owner)
+
+- Owner decision: the prior tire fund (lease start SETUP PRIOR TIRE FUND, 1,002.67 charged and refunded the first week) is NOT the owner's money. The "Carried over with the truck" tile and its two strings (all 7 locales) are removed; `primeHeldFunds()` no longer returns `priorTire`. Stored rows untouched.
+- Bond 1,435.00 and tire fund 4,496.90 unchanged and tested not to include it. Display only; dump: 43 weeks identical. Ship: `eas update` only.
 ## 2026-12-07 — Accountant Package: repair invoice counted once (owner)
 
 - `buildLineItems()` (`app/src/stats/accountantPackage.ts`) skips a maintenance row that `pairedInvoiceRows()` pairs with a withheld repair line of the same settlement; `buildScheduleCTotals()` and the PDF/Excel export read the same rows. Out-of-pocket view unchanged (both rows are settlement-withheld, invariant #1).

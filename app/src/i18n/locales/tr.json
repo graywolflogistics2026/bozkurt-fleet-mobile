@@ -3485,8 +3485,6 @@
     "title": "Taşıyıcıda tutulan",
     "bond": "Teminat / acil durum fonu",
     "tire": "Lastik fonu",
-    "priorTire": "Kamyonla devredilen",
-    "priorTireNote": "Sahiplik teyit edilecek",
     "added": "Bu dönemde +{{amount}}",
     "asOf": "{{date}} itibarıyla, bu dönemde içe aktarılan son hafta.",
     "noWeek": "Bu dönemde fon bakiyeli içe aktarılmış hafta yok.",
