@@ -10,6 +10,11 @@ oldest-first order, i.e. read "above" as "further down this file".
 
 NEW ENTRIES: add at the top, max ~10 lines each — what changed, files,
 PENDING_SQL §, redeploys, eas update vs native build. Never in CLAUDE.md.
+## 2026-12-06 — Docs: owner answers to the Certify card questions (stage 5c, owner)
+
+- `docs/decisions/prime-held-funds-proposal.md` section 10: owner answers ND DEFRD FIX COSTS = Business expense (deferred repair in weekly installments), NE ACE 2 DEF PYMT = Business expense (deferred lease payment in weekly installments), truck = Leased from carrier. Marked pending CPA review.
+- New open CPA questions: ND/NE installments deductible when paid or a loan; NP lease vs lease-purchase; tire fund and emergency fund as deposits.
+- No code. Ship: none.
 ## 2026-12-06 — Docs: Prime fund columns evidence; Certify card quick questions report (stage 5c, owner)
 
 - `docs/decisions/prime-held-funds-proposal.md` section 9: the accounts page's per-fund SETTLEMENT/BALANCE rows for five weeks, the tire accrual = 0.035 × miles TRUNCATED (4 of 5 weeks prove truncation), YTD 4,496.90 vs 4,497.01 (41 weeks of truncation). Section 3 corrected: an accounts-page figure equal to the line does not prove a pure deposit; proposed proof P1-P4, else "not calculated".

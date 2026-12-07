@@ -490,6 +490,28 @@ Open owner / CPA questions (nothing decided):
 - Should D6 extend `trucks.ownership` (add lease-purchase) instead of a
   new `profiles` column?
 
+Owner answers on the card, 2026-12-06 (OWNER ANSWERS, PENDING CPA REVIEW;
+nothing in the code changed):
+- ND DEFRD FIX COSTS: "Business expense". A deferred repair paid in weekly
+  installments; the repair itself was never a separate expense line.
+- NE ACE 2 DEF PYMT: "Business expense". A deferred lease payment paid in
+  weekly installments.
+- Truck question: "Leased from carrier" (`trucks.ownership` = leased, so NP
+  is Lease & Rent, counted).
+- Effect: only the saved line rows' class/category (section 10 above).
+  Profit, the bridge, the escrow card and the tax estimate of a
+  statement-backed Prime week do not change.
+
+Open CPA questions added 2026-12-06 (pending CPA review):
+- ND and NE installments: deductible when paid (cash basis), or is the
+  deferral a loan from the carrier (the repair or lease cost deductible
+  when incurred, the installments a repayment)?
+- NP: lease (rent expense) vs lease-purchase (a financed asset:
+  depreciation and interest, not rent).
+- Tire fund (CASH FUND FOR TIRES) and emergency fund (PERF BD/EMGCY FD):
+  refundable deposits (not an expense until spent on tires or kept by the
+  carrier), or an expense when accrued?
+
 
 ## What could not be verified here
 
