@@ -1,0 +1,136 @@
+// A second Prime owner-operator on Prime's LEASE program (stage 5a, owner
+// 2026-12-06): TRUCK PAYMENT (NP), tire fund, excess mileage accrual, and
+// one week with a paid driver (WAGE EXPENSE). Five real weeks, printed
+// back into the reader's shape (ContentReading), the same way as
+// printedReading.ts. No name, address, unit number or bank data: the unit
+// and driver are blank on purpose. Not a test file.
+//
+// WHAT IS REAL (owner's transcription of the printed PDFs, every identity
+// ties to the cent):
+//   - 26/06/26, 26/07/17, 26/10/23: TOTAL REV, TOTAL REIMBURSED, TOTAL
+//     DEDUCTIONS FROM TRUCK, TOTAL WAGE EXPENSE and SUBTOTAL PRIOR WAGE D
+//     (06/26), GROSS AMOUNT DUE UNIT, EXCESS MILE/TIRE AMOUNT, NET AMOUNT
+//     DUE UNIT, interest, the deposit; 06/26 recap deductions 6,621.73-
+//     and net charges 6,363.20-.
+//   - 26/01/30, 26/02/13: GROSS AMOUNT DUE UNIT, EXCESS MILE/TIRE AMOUNT,
+//     NET AMOUNT DUE UNIT (all real) and the deposit (read by OCR; verify
+//     in the app). The interest is the OCR deposit minus the net due.
+//
+// WHAT IS SYNTHETIC (never asserted as a real figure):
+//   - 01/30 and 02/13: the split of GROSS AMOUNT DUE into TOTAL REV and
+//     TOTAL DEDUCTIONS FROM TRUCK (REV = gross due + 1,000.00, deductions
+//     1,000.00, no reimbursement). Only their sum is real.
+//   - every week: one settlement line per section, equal to its printed
+//     section total (the line lists were not transcribed).
+//   - the Statement of Income and Expense: only 10/23 is built in full, from
+//     its real totals (TOTAL REVENUE 4,766.27, TOTAL OPERATING EXPENSES
+//     3,828.87-, TOTAL STATEMENT = TOTAL CASH FLOW 937.40) and its real
+//     lines ACCRUAL & REIMB FOR TIRE EXP 90.37-, ACCRUAL EXCESS MILEAGE
+//     16.35, ACCRUAL PERFORMANCE BOND 35.00-, INTEREST INCOME FROM DEPOSIT
+//     4.78. The rest of its expenses is ONE synthetic TRACTOR FUEL line
+//     (3,724.63-) and its revenue ONE REVENUE FROM PRIME INC. line. The
+//     block of ACCRUAL EXCESS MILEAGE (OTHER INCOME AND EXPENSE) is assumed.
+//     The other four weeks carry only the interest row the deposit chain
+//     reads (their statement was not transcribed).
+import type { ContentReading, ReadSettlementLine, ReadSummaryRow } from '../../schema';
+import { printed, printDateOf, statementRows, yymmdd, type PrintedLine } from './printedReading';
+
+const r2 = (n: number) => Math.round(n * 100) / 100;
+
+export type LeaseWeek = {
+  weekEnding: string;
+  revenue: number;
+  reimbursed: number;
+  deductions: number;
+  wages: number;
+  grossDue: number;
+  // EXCESS MILE/TIRE AMOUNT, signed as printed (74.02- = −74.02).
+  excessMileTire: number;
+  netDue: number;
+  interest: number;
+  deposit: number;
+  // True when TOTAL REV / TOTAL DEDUCTIONS are a synthetic split.
+  syntheticSplit: boolean;
+};
+
+export const LEASE_WEEKS: LeaseWeek[] = [
+  { weekEnding: '2026-01-30', revenue: 2139.53, reimbursed: 0, deductions: 1000, wages: 0, grossDue: 1139.53, excessMileTire: -74.58, netDue: 1064.95, interest: 0.11, deposit: 1065.06, syntheticSplit: true },
+  { weekEnding: '2026-02-13', revenue: 2559.23, reimbursed: 0, deductions: 1000, wages: 0, grossDue: 1559.23, excessMileTire: -55.96, netDue: 1503.27, interest: 0.29, deposit: 1503.56, syntheticSplit: true },
+  { weekEnding: '2026-06-26', revenue: 17442.57, reimbursed: 258.53, deductions: 5347.56, wages: 1274.17, grossDue: 11079.37, excessMileTire: -193.86, netDue: 10885.51, interest: 2.17, deposit: 10887.68, syntheticSplit: false },
+  { weekEnding: '2026-07-17', revenue: 1793.38, reimbursed: 266.03, deductions: 1994.11, wages: 0, grossDue: 65.3, excessMileTire: -30.76, netDue: 34.54, interest: 2.53, deposit: 37.07, syntheticSplit: false },
+  { weekEnding: '2026-10-23', revenue: 4766.27, reimbursed: 264.41, deductions: 4024.04, wages: 0, grossDue: 1006.64, excessMileTire: -74.02, netDue: 932.62, interest: 4.78, deposit: 937.4, syntheticSplit: false },
+];
+export const leaseWeek = (iso: string) => LEASE_WEEKS.find((w) => w.weekEnding === iso)!;
+
+// 10/23's statement lines (see the header: real lines + one synthetic fuel
+// line and one revenue line).
+export const LINES_1023: PrintedLine[] = [
+  { section: 'revenue', label: 'REVENUE FROM PRIME INC.', amount: 4766.27 },
+  { section: 'fuel_oil_tax', label: 'TRACTOR FUEL', amount: -3724.63 },
+  { section: 'tires', label: 'ACCRUAL & REIMB FOR TIRE EXP', amount: -90.37 },
+  { section: 'other', label: 'ACCRUAL PERFORMANCE BOND', amount: -35.0 },
+  { section: 'other', label: 'ACCRUAL EXCESS MILEAGE', amount: 16.35 },
+  { section: 'other', label: 'INTEREST INCOME FROM DEPOSIT', amount: 4.78 },
+];
+
+export type LeaseOptions = {
+  // The two printed places of EXCESS MILE/TIRE AMOUNT, as read (text as
+  // printed); undefined = the real figure, null = not read.
+  accounts?: string | null;
+  recap?: string | null;
+  // The accounts-page label as read (a label our rule does not know).
+  accountsLabel?: string;
+  carrier?: string;
+};
+
+export function leaseReading(w: LeaseWeek, opts: LeaseOptions = {}): ContentReading {
+  const xs = printed(w.excessMileTire);
+  const accounts = opts.accounts === undefined ? xs : opts.accounts;
+  const recap = opts.recap === undefined ? xs : opts.recap;
+  const summary: ReadSummaryRow[] = [
+    { page: 1, label: 'TOTAL REV', amount: printed(w.revenue) },
+    ...(w.reimbursed !== 0 ? [{ page: 1, label: 'TOTAL REIMBURSED', amount: printed(w.reimbursed) }] : []),
+    { page: 2, label: 'TOTAL DEDUCTIONS FROM TRUCK', amount: printed(w.deductions) },
+  ];
+  if (w.wages !== 0) {
+    summary.push({ page: 2, label: 'SUBTOTAL PRIOR WAGE D', amount: printed(r2(w.revenue + w.reimbursed - w.deductions)) });
+    summary.push({ page: 2, label: 'TOTAL WAGE EXPENSE', amount: printed(w.wages) });
+  }
+  summary.push({ page: 3, label: 'GROSS AMOUNT DUE UNIT', amount: printed(w.grossDue) });
+  if (accounts != null) summary.push({ page: 3, label: opts.accountsLabel ?? 'EXCESS MILE/TIRE AMOUNT', amount: accounts });
+  summary.push({ page: 3, label: 'NET AMOUNT DUE UNIT', amount: printed(w.netDue) });
+  summary.push({ page: 4, label: 'TOTAL DEDUCTIONS FROM SETTLEMENTS', amount: printed(-r2(w.deductions + w.wages)) });
+  summary.push({ page: 4, label: 'NET CHARGES FROM SETTLEMENTS', amount: printed(-r2(w.deductions + w.wages - w.reimbursed)) });
+  if (recap != null) summary.push({ page: 4, label: 'NET XS MI/TIRE/MI INC', amount: recap });
+  summary.push({ page: 4, label: 'INTEREST ON DEPOSIT', amount: printed(w.interest) });
+  summary.push({ page: 4, label: 'DIRECT DEPOSIT', amount: printed(w.deposit) });
+
+  const settlementLines: ReadSettlementLine[] = [
+    { page: 1, section: 'revenue', code: 'RV', description: 'TRIP REVENUE', reference: '5000001', amount: printed(w.revenue), direction: 'credit' },
+    ...(w.reimbursed !== 0 ? [{ page: 1, section: 'reimbursement' as const, code: 'UF', description: 'FUEL TAX REIMB', reference: '', amount: printed(w.reimbursed), direction: 'credit' as const }] : []),
+    { page: 2, section: 'deduction', code: 'NP', description: 'TRUCK PAYMENT', reference: '', amount: printed(w.deductions), direction: 'charge' },
+    ...(w.wages !== 0 ? [{ page: 2, section: 'wage' as const, code: 'WD', description: 'WAGES PAID FOR', reference: '', amount: printed(w.wages), direction: 'charge' as const }] : []),
+  ];
+
+  const full = w.weekEnding === '2026-10-23';
+  const rows = full
+    ? statementRows({ lines: LINES_1023, totals: { revenue: 4766.27 }, miles: 2582, cashFlow: true, balanceForward: null, settlementToOperator: w.deposit })
+    : [{ page: 5, label: 'INTEREST INCOME FROM DEPOSIT', weeks: printed(w.interest), ytd: '', ltd: '' }];
+
+  const iso = w.weekEnding;
+  return {
+    docType: 'settlement',
+    carrier: opts.carrier ?? 'PRIME INC.',
+    unit: '',
+    driverName: '',
+    settlementDateRaw: yymmdd(iso),
+    printDateRaw: printDateOf(iso),
+    settlementLines,
+    summary,
+    loads: [],
+    milesLines: [],
+    fuelPurchases: [],
+    accounts: [],
+    statement: { printed: true, weekEndingRaw: yymmdd(iso), rows },
+  };
+}

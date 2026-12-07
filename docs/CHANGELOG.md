@@ -10,6 +10,13 @@ oldest-first order, i.e. read "above" as "further down this file".
 
 NEW ENTRIES: add at the top, max ~10 lines each — what changed, files,
 PENDING_SQL §, redeploys, eas update vs native build. Never in CLAUDE.md.
+## 2026-12-06 — Prime EXCESS MILE/TIRE AMOUNT in the net-due identity (stage 5a, owner)
+
+- Lease-program weeks print EXCESS MILE/TIRE AMOUNT (accounts page) between GROSS AMOUNT DUE UNIT and NET AMOUNT DUE UNIT, and again in the recap as NET XS MI/TIRE/MI INC. Two device imports (01/30, 02/13) failed as rule_gap for it.
+- New `app/src/import/primeExcessMileTire.ts` (Prime only, `isPrimeCarrier`): finds both printed rows by label in `settlementTotalLines` (the reader already copies them as summary rows; prompt untouched). Signed as printed; absent or .00 = 0.
+- `settlementReconciliation.ts`: net due = gross + reimbursed − deductions − wages + that amount ($1.00). Both places read and different -> new named issue `excessMileTireMismatch`; the gate fails `net_due_differs` with that check. A difference the term does not explain still fails as before (rule_gap when it equals a printed figure).
+- Tests: `settlementReader/__tests__/primeExcessMileTire.test.ts`, fixture `primeLeaseWeeks.ts` (5 real lease weeks; synthetic parts listed in its header). The 17 owner weeks, golden 08-14 and the 18 reader weeks add 0. New strings in 7 locales.
+- Ship: `npm run build:reader` (done), ai-import redeploy FIRST, then `eas update`. No SQL.
 ## 2026-11-25 — Prime loads check from the week's own revenue lines (stage 2, owner)
 
 - `docs/decisions/advance-family-rule-proposal.md` section 5 and "Stage 2 evidence 2026-11-25". `primeLoads.ts` `splitPrimeLoads()`: each load with miles takes its revenue from the sum of its order's revenue lines (LOAD_REVENUE_DESC, new shared `loadRevenueByOrder()`), never the reader's per-load figure (kept only as `readerLoadRevenue`). Adjustments, the $1.00 tolerance and non-Prime carriers are unchanged.

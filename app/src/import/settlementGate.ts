@@ -116,7 +116,7 @@ function checkDetail(c: StatementCheck): GateFailDetail {
 }
 
 function issueDetail(i: ReconciliationIssue): GateFailDetail | null {
-  if (i.type === 'netDueMismatch' || i.type === 'depositMismatch') return { check: i.type, printed: r2(i.stated), read: r2(i.computed) };
+  if (i.type === 'netDueMismatch' || i.type === 'depositMismatch' || i.type === 'excessMileTireMismatch') return { check: i.type, printed: r2(i.stated), read: r2(i.computed) };
   if (i.type === 'wageIdentityMismatch') return { check: i.check, printed: r2(i.stated), read: r2(i.computed) };
   if (i.type === 'zeroNetNonzeroGross') return null;
   return { check: i.type, printed: r2(i.stated), read: r2(i.summed) };
@@ -188,6 +188,9 @@ export function evaluateSettlementGate(
     }
     const grossCheck = check.checks.find((c) => c.id === 'grossMatches' && !c.passed);
     if (grossCheck) return fail('gross_differs', ['grossMatches'], [checkDetail(grossCheck)]);
+    // Stage 5a: the two printed EXCESS MILE/TIRE figures disagree (named;
+    // printed = accounts page, read = recap).
+    if (issueTypes.includes('excessMileTireMismatch')) return fail('net_due_differs', ['excessMileTireMismatch'], detailsOf(issues, ['excessMileTireMismatch']));
     if (issueTypes.includes('netDueMismatch')) return fail('net_due_differs', ['netDueMismatch'], detailsOf(issues, ['netDueMismatch']));
     // The printed wage subtotals are printed-total identities too.
     if (issueTypes.includes('wageIdentityMismatch')) return fail('net_due_differs', ['wageIdentityMismatch'], detailsOf(issues, ['wageIdentityMismatch']));

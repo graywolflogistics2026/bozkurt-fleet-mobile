@@ -672,6 +672,7 @@
     "processingPageProgressWithData": "Página {{through}} de {{total}} · ingresos y deducciones capturados",
     "notTruckSpecific": "No específico de un camión",
     "reconciliationDepositMismatch": "Neto a pagar + saldo de la semana anterior + intereses da {{computed}}, pero el depósito impreso en el estado de cuenta es {{stated}}.",
+    "reconciliationExcessMileTireMismatch": "El EXCESS MILE/TIRE AMOUNT impreso {{stated}} y el NET XS MI/TIRE/MI INC del resumen {{computed}} no coinciden.",
     "primeCheckFailed": "🚫 No se puede guardar — el estado operativo de Prime no cuadra tal como se leyó",
     "primeCheckNumbers": "impreso {{printed}}, leído {{read}}",
     "primeLinesTitle": "Líneas del estado leídas ({{count}}), signo tal como está impreso",
@@ -3325,7 +3326,8 @@
       "subtotalPriorWage": "El subtotal antes de salarios no coincide con ingresos + reembolsos − deducciones del camión (SUBTOTAL PRIOR WAGE D)",
       "deductionsFromSettlements": "Las deducciones del resumen no coinciden con deducciones del camión + salarios (TOTAL DEDUCTIONS FROM SETTLEMENTS)",
       "wageLinesMismatch": "TOTAL WAGE EXPENSE",
-      "wageIdentityMismatch": "Las deducciones del resumen o el subtotal de salarios no coinciden"
+      "wageIdentityMismatch": "Las deducciones del resumen o el subtotal de salarios no coinciden",
+      "excessMileTireMismatch": "EXCESS MILE/TIRE AMOUNT frente a NET XS MI/TIRE/MI INC del resumen"
     },
     "readPagesAgain": "Leer la página {{pages}} de nuevo",
     "stoppedPageFailed": "Volver a leer todo el archivo fallaría igual. Lea solo esa página de nuevo.",

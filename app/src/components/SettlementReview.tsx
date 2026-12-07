@@ -24,6 +24,8 @@ export function reconciliationIssueText(issue: ReconciliationIssue, t: TFunction
       return t('importScreen.reconciliationReimbursementLinesMismatch', { stated: money(issue.stated), summed: money(issue.summed) });
     case 'netDueMismatch':
       return t('importScreen.reconciliationNetDueMismatch', { stated: money(issue.stated), computed: money(issue.computed) });
+    case 'excessMileTireMismatch':
+      return t('importScreen.reconciliationExcessMileTireMismatch', { stated: money(issue.stated), computed: money(issue.computed) });
     case 'depositMismatch':
       return t('importScreen.reconciliationDepositMismatch', { stated: money(issue.stated), computed: money(issue.computed) });
     case 'zeroNetNonzeroGross':

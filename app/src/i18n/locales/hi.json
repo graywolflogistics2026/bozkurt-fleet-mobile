@@ -677,6 +677,7 @@
     "processingPageProgressWithData": "पृष्ठ {{through}} में से {{total}} · राजस्व और कटौतियां दर्ज की गईं",
     "notTruckSpecific": "ट्रक-विशिष्ट नहीं",
     "reconciliationDepositMismatch": "शुद्ध देय + पिछले सप्ताह का बकाया + ब्याज = {{computed}}, लेकिन स्टेटमेंट पर छपी जमा राशि {{stated}} है।",
+    "reconciliationExcessMileTireMismatch": "छपी हुई EXCESS MILE/TIRE AMOUNT {{stated}} और सारांश की NET XS MI/TIRE/MI INC {{computed}} मेल नहीं खातीं।",
     "primeCheckFailed": "🚫 सहेज नहीं सकते — पढ़े गए रूप में Prime का ऑपरेटिंग स्टेटमेंट मेल नहीं खाता",
     "primeCheckNumbers": "छपा {{printed}}, पढ़ा {{read}}",
     "primeLinesTitle": "पढ़ी गई स्टेटमेंट पंक्तियाँ ({{count}}), चिह्न जैसा छपा है",
@@ -3325,7 +3326,8 @@
       "subtotalPriorWage": "वेतन से पहले का उप-योग आय + प्रतिपूर्ति − ट्रक कटौतियों से मेल नहीं खाता (SUBTOTAL PRIOR WAGE D)",
       "deductionsFromSettlements": "सारांश की कटौतियाँ ट्रक कटौतियों + वेतन से मेल नहीं खातीं (TOTAL DEDUCTIONS FROM SETTLEMENTS)",
       "wageLinesMismatch": "TOTAL WAGE EXPENSE",
-      "wageIdentityMismatch": "सारांश की कटौतियाँ या वेतन से पहले का उप-योग मेल नहीं खाते"
+      "wageIdentityMismatch": "सारांश की कटौतियाँ या वेतन से पहले का उप-योग मेल नहीं खाते",
+      "excessMileTireMismatch": "EXCESS MILE/TIRE AMOUNT बनाम सारांश की NET XS MI/TIRE/MI INC"
     },
     "readPagesAgain": "पेज {{pages}} फिर से पढ़ें",
     "stoppedPageFailed": "पूरी फ़ाइल फिर से पढ़ने पर भी यही होगा। सिर्फ़ वही पेज फिर से पढ़ें।",

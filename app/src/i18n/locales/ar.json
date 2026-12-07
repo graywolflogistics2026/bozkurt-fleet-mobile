@@ -672,6 +672,7 @@
     "processingPageProgressWithData": "الصفحة {{through}} من {{total}} · تم استلام الإيرادات والخصومات",
     "notTruckSpecific": "غير مرتبط بشاحنة محددة",
     "reconciliationDepositMismatch": "الصافي المستحق + رصيد الأسبوع السابق + الفائدة = {{computed}}، لكن الإيداع المطبوع في الكشف هو {{stated}}.",
+    "reconciliationExcessMileTireMismatch": "The printed EXCESS MILE/TIRE AMOUNT {{stated}} and the recap's NET XS MI/TIRE/MI INC {{computed}} do not match.",
     "primeCheckFailed": "🚫 لا يمكن الحفظ — كشف التشغيل من Prime غير متطابق كما قُرئ",
     "primeCheckNumbers": "مطبوع {{printed}}، مقروء {{read}}",
     "primeLinesTitle": "بنود الكشف المقروءة ({{count}})، بالإشارة كما طُبعت",
@@ -3325,7 +3326,8 @@
       "subtotalPriorWage": "Wage subtotal does not match revenue + reimbursed − truck deductions (SUBTOTAL PRIOR WAGE D)",
       "deductionsFromSettlements": "Recap deductions do not match truck deductions + wages (TOTAL DEDUCTIONS FROM SETTLEMENTS)",
       "wageLinesMismatch": "TOTAL WAGE EXPENSE",
-      "wageIdentityMismatch": "Recap deductions or the wage subtotal do not match"
+      "wageIdentityMismatch": "Recap deductions or the wage subtotal do not match",
+      "excessMileTireMismatch": "EXCESS MILE/TIRE AMOUNT vs recap NET XS MI/TIRE/MI INC"
     },
     "readPagesAgain": "Read page {{pages}} again",
     "stoppedPageFailed": "Reading the whole file again would fail the same way. Read only that page again.",

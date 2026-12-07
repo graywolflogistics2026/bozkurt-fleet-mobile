@@ -672,6 +672,7 @@
     "processingPageProgressWithData": "{{total}} sayfadan {{through}}. sayfa · gelir ve kesintiler alındı",
     "notTruckSpecific": "Belirli bir kamyona özgü değil",
     "reconciliationDepositMismatch": "Net ödenecek + önceki haftadan devreden bakiye + faiz {{computed}} ediyor, ancak ekstrede basılı yatırılan tutar {{stated}}.",
+    "reconciliationExcessMileTireMismatch": "Basılı EXCESS MILE/TIRE AMOUNT {{stated}} ile özetteki NET XS MI/TIRE/MI INC {{computed}} tutmuyor.",
     "primeCheckFailed": "🚫 Kaydedilemiyor — Prime'ın faaliyet tablosu okunduğu haliyle tutmuyor",
     "primeCheckNumbers": "basılı {{printed}}, okunan {{read}}",
     "primeLinesTitle": "Okunan tablo satırları ({{count}}), işaret basıldığı gibi",
@@ -3325,7 +3326,8 @@
       "subtotalPriorWage": "Maaş öncesi ara toplam, gelir + geri ödeme − kamyon kesintileriyle tutmuyor (SUBTOTAL PRIOR WAGE D)",
       "deductionsFromSettlements": "Özet kesintileri, kamyon kesintileri + maaşlarla tutmuyor (TOTAL DEDUCTIONS FROM SETTLEMENTS)",
       "wageLinesMismatch": "TOTAL WAGE EXPENSE",
-      "wageIdentityMismatch": "Özet kesintileri veya maaş öncesi ara toplam tutmuyor"
+      "wageIdentityMismatch": "Özet kesintileri veya maaş öncesi ara toplam tutmuyor",
+      "excessMileTireMismatch": "EXCESS MILE/TIRE AMOUNT ile özetteki NET XS MI/TIRE/MI INC"
     },
     "readPagesAgain": "{{pages}}. sayfayı tekrar oku",
     "stoppedPageFailed": "Tüm dosyayı tekrar okumak aynı şekilde başarısız olur. Sadece o sayfayı tekrar okuyun.",

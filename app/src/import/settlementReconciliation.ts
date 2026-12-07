@@ -1,6 +1,7 @@
 import type { Extraction } from './types';
 import { parseAmount, printedTotal, sumAmounts } from './amount';
 import { resolveFuelRows } from '@/src/stats/trueProfit';
+import { primeExcessMileTireOf } from './primeExcessMileTire';
 import { printedBalanceForwardOf, printedDepositOf, printedInterestNetOf, settlementWagesOf } from './settlementStatement';
 export { settlementWagesOf };
 
@@ -40,7 +41,10 @@ export type ReconciliationIssue =
   // WAGE IDENTITY (round 2 item G): wage lines vs TOTAL WAGE EXPENSE, and
   // the two printed wage subtotals vs the identity.
   | { type: 'wageLinesMismatch'; stated: number; summed: number }
-  | { type: 'wageIdentityMismatch'; check: 'subtotalPriorWage' | 'deductionsFromSettlements'; stated: number; computed: number };
+  | { type: 'wageIdentityMismatch'; check: 'subtotalPriorWage' | 'deductionsFromSettlements'; stated: number; computed: number }
+  // STAGE 5a (Prime only): EXCESS MILE/TIRE AMOUNT (accounts page) and NET
+  // XS MI/TIRE/MI INC (recap) were both read and disagree.
+  | { type: 'excessMileTireMismatch'; stated: number; computed: number };
 
 export type ReconciliationResult = { ok: boolean; issues: ReconciliationIssue[] };
 
@@ -110,9 +114,16 @@ export function checkSettlementReconciliation(extraction: Extraction | null | un
   // Net due: needs printed gross, total deductions and net. Reimbursements
   // are the printed total, else the reimbursement lines themselves, else 0
   // when the statement has none at all.
-  if (gross != null && statedDeductions != null && netDue != null) {
+  // STAGE 5a (owner 2026-12-06, Prime lease weeks): + the printed EXCESS
+  // MILE/TIRE AMOUNT, signed as printed (primeExcessMileTire.ts); 0 when not
+  // printed or for any other carrier, so those weeks are unchanged. Two
+  // printed places that disagree fail named; the net due is then not
+  // checked on either figure (never a guess).
+  const xs = primeExcessMileTireOf(s);
+  if (xs?.conflict) issues.push({ type: 'excessMileTireMismatch', stated: xs.accounts ?? xs.amount, computed: xs.recap ?? xs.amount });
+  if (gross != null && statedDeductions != null && netDue != null && !xs?.conflict) {
     const reimbursements = statedReimbursements ?? sumAmounts(s.reimbursementItems, (r) => r.amount);
-    const computed = gross + reimbursements - statedDeductions - settlementWagesOf(s);
+    const computed = gross + reimbursements - statedDeductions - settlementWagesOf(s) + (xs?.amount ?? 0);
     if (differs(netDue, computed)) issues.push({ type: 'netDueMismatch', stated: netDue, computed });
   }
 

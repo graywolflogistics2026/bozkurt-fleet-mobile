@@ -1424,6 +1424,25 @@ function calcTrueProfit(settlements, deductions, fuelPurchases, maintenanceRecor
   return layeredGross(settlements) - layeredExpenseBreakdown(settlements, deductions, fuelPurchases, maintenanceRecords, tolls, reimbursements).total;
 }
 
+// src/import/primeExcessMileTire.ts
+var ACCOUNTS_LABEL = /^EXCESS MILE TIRE\b/;
+var RECAP_LABEL = /^NET XS MI TIRE\b/;
+var cents = (n) => Math.round(n * 100);
+function printedValues(rows, re) {
+  return rows.filter((r) => re.test(normalizeStatementLabel(r.label ?? ""))).map((r) => numOrNull(r.amount)).filter((v) => v != null);
+}
+function primeExcessMileTireOf(s) {
+  if (!s || !isPrimeCarrier(s.carrier)) return null;
+  const rows = s.settlementTotalLines ?? [];
+  const accountsAll = printedValues(rows, ACCOUNTS_LABEL);
+  const recapAll = printedValues(rows, RECAP_LABEL);
+  const all = [...accountsAll, ...recapAll];
+  const conflict = all.some((v) => cents(v) !== cents(all[0]));
+  const accounts = accountsAll[0] ?? null;
+  const recap = recapAll[0] ?? null;
+  return { amount: accounts ?? recap ?? 0, accounts, recap, conflict };
+}
+
 // src/import/settlementReconciliation.ts
 var TOLERANCE3 = 1;
 var differs = (a, b) => Math.abs(a - b) > TOLERANCE3;
@@ -1473,9 +1492,11 @@ function checkSettlementReconciliation(extraction) {
       issues.push({ type: "reimbursementLinesMismatch", stated: statedReimbursements, summed });
     }
   }
-  if (gross != null && statedDeductions != null && netDue != null) {
+  const xs = primeExcessMileTireOf(s);
+  if (xs?.conflict) issues.push({ type: "excessMileTireMismatch", stated: xs.accounts ?? xs.amount, computed: xs.recap ?? xs.amount });
+  if (gross != null && statedDeductions != null && netDue != null && !xs?.conflict) {
     const reimbursements = statedReimbursements ?? sumAmounts(s.reimbursementItems, (r) => r.amount);
-    const computed = gross + reimbursements - statedDeductions - settlementWagesOf(s);
+    const computed = gross + reimbursements - statedDeductions - settlementWagesOf(s) + (xs?.amount ?? 0);
     if (differs(netDue, computed)) issues.push({ type: "netDueMismatch", stated: netDue, computed });
   }
   const statedWages = printedTotal(s.totalWageExpense);
@@ -2420,7 +2441,7 @@ function checkDetail(c) {
   return { check, printed: c.expectedText ?? c.expected, read: c.actualText ?? c.actual };
 }
 function issueDetail(i) {
-  if (i.type === "netDueMismatch" || i.type === "depositMismatch") return { check: i.type, printed: r24(i.stated), read: r24(i.computed) };
+  if (i.type === "netDueMismatch" || i.type === "depositMismatch" || i.type === "excessMileTireMismatch") return { check: i.type, printed: r24(i.stated), read: r24(i.computed) };
   if (i.type === "wageIdentityMismatch") return { check: i.check, printed: r24(i.stated), read: r24(i.computed) };
   if (i.type === "zeroNetNonzeroGross") return null;
   return { check: i.type, printed: r24(i.stated), read: r24(i.summed) };
@@ -2465,6 +2486,7 @@ function evaluateSettlementGate(extraction, options) {
     }
     const grossCheck = check.checks.find((c) => c.id === "grossMatches" && !c.passed);
     if (grossCheck) return fail("gross_differs", ["grossMatches"], [checkDetail(grossCheck)]);
+    if (issueTypes.includes("excessMileTireMismatch")) return fail("net_due_differs", ["excessMileTireMismatch"], detailsOf(issues, ["excessMileTireMismatch"]));
     if (issueTypes.includes("netDueMismatch")) return fail("net_due_differs", ["netDueMismatch"], detailsOf(issues, ["netDueMismatch"]));
     if (issueTypes.includes("wageIdentityMismatch")) return fail("net_due_differs", ["wageIdentityMismatch"], detailsOf(issues, ["wageIdentityMismatch"]));
     if (issueTypes.includes("depositMismatch")) return fail("deposit_differs", ["depositMismatch"], detailsOf(issues, ["depositMismatch"]));
