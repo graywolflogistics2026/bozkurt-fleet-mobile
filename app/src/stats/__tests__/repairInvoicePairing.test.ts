@@ -71,3 +71,11 @@ test('(ii) a week not backed by a statement: expenses 30 -> 15, profit 2,970 -> 
   // CPM uses the same pairing: 15.00 over 1,000 miles.
   expect(k.cpm).toBe(0.015);
 });
+
+// Owner 2026-12-07: a row with its own invoice number pairs only by number.
+test('a numbered row whose number is not in the line never pairs by amount', () => {
+  const ded = { amount: 55, settlement_id: 's', source: 'settlement', category: null, economic_class: 'EXPENSE_VARIABLE', description: 'Inv# 000000-3333333' };
+  expect(pairedInvoiceRows([{ cost: 55, settlement_id: 's', source: 'settlement', invoice_number: '000000-4444444' }], [ded]).size).toBe(0);
+  expect(pairedInvoiceRows([{ cost: 55, settlement_id: 's', source: 'settlement', invoice_number: null }], [ded]).size).toBe(1);
+  expect(pairedInvoiceRows([{ cost: 55, settlement_id: 's', source: 'settlement', invoice_number: '3333333' }], [ded]).size).toBe(1);
+});

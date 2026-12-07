@@ -8,7 +8,9 @@
 // is the DETAIL of a withheld repair-type deduction when:
 //   1. the row's invoice number appears in the deduction's text, or else
 //   2. exactly one unpaired candidate deduction and exactly one unpaired
-//      candidate row have the same amount to the cent.
+//      candidate row have the same amount to the cent, and the row has no
+//      invoice number of its own (owner 2026-12-07: a row whose number is
+//      not in the line is a different invoice, never paired by amount).
 // Pairing is one-to-one. A paired row is never deleted; it is only left
 // out of the line-side sum (canonicalExpenseBreakdown()). Every other row
 // counts as before: the user's own rows (no settlement_id or another
@@ -80,10 +82,11 @@ export function pairedInvoiceRows<M extends PairableMaintenance>(maintenance: M[
       usedDeds.add(hits[0]);
       paired.add(m);
     }
-    // 2. Same amount, exactly one of each left.
+    // 2. Same amount, exactly one of each left; numbered rows pair only by number.
     const openRows = rows.filter((m) => !paired.has(m));
     const openDeds = deds.filter((d) => !usedDeds.has(d));
     for (const m of openRows) {
+      if (alnum(m.invoice_number).length >= MIN_INVOICE_CHARS) continue;
       const c = cents(m.cost);
       const sameRows = openRows.filter((x) => cents(x.cost) === c);
       const sameDeds = openDeds.filter((d) => cents(d.amount) === c);

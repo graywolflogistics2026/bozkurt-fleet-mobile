@@ -183,6 +183,7 @@ function pairedInvoiceRows(maintenance, deductions) {
     const openRows = rows.filter((m) => !paired.has(m));
     const openDeds = deds.filter((d) => !usedDeds.has(d));
     for (const m of openRows) {
+      if (alnum(m.invoice_number).length >= MIN_INVOICE_CHARS) continue;
       const c = cents(m.cost);
       const sameRows = openRows.filter((x) => cents(x.cost) === c);
       const sameDeds = openDeds.filter((d) => cents(d.amount) === c);

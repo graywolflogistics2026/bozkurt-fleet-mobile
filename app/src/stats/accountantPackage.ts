@@ -17,6 +17,7 @@ import type { TaxYearData } from '@/src/types/db';
 import { classIsOutOfProfit } from '@/src/import/lineClass';
 import { capitalTreatmentLabel, isOpenCapitalItem, type CapitalTreatmentLabel } from '@/src/tax/vehiclePurchase';
 import { buildTollsSummary, type TollEntry, type TollKind, type TollsSettlementIn } from '@/src/stats/tollsSummary';
+import { pairedInvoiceRows } from '@/src/stats/repairInvoicePairing';
 
 export type CategoryTotal = { category: string; amount: number };
 
@@ -344,9 +345,16 @@ export function buildLineItems(
     });
   }
 
+  // REPAIR INVOICE COUNTED ONCE (owner 2026-12-07): an invoice attached
+  // behind a settlement is the DETAIL of its withheld repair line
+  // (src/stats/repairInvoicePairing.ts, same rule as profit): the line is
+  // listed, the paired invoice row is not. Both rows are settlement-
+  // withheld, so the out-of-pocket view never had either (invariant #1).
+  const pairedInvoices = pairedInvoiceRows(maintenanceRecords, deductions);
   for (const m of maintenanceRecords) {
     const amount = Number(m.cost ?? 0);
     if (!amount) continue;
+    if (pairedInvoices.has(m)) continue;
     if (!inAccountantPeriod(m.service_date, year, month)) continue;
     const origin: LineItemOrigin = m.source ?? 'import';
     if (!matchesAccountantScope(origin, scope)) continue;

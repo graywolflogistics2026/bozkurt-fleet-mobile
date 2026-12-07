@@ -10,6 +10,12 @@ oldest-first order, i.e. read "above" as "further down this file".
 
 NEW ENTRIES: add at the top, max ~10 lines each — what changed, files,
 PENDING_SQL §, redeploys, eas update vs native build. Never in CLAUDE.md.
+## 2026-12-07 — Accountant Package: repair invoice counted once (owner)
+
+- `buildLineItems()` (`app/src/stats/accountantPackage.ts`) skips a maintenance row that `pairedInvoiceRows()` pairs with a withheld repair line of the same settlement; `buildScheduleCTotals()` and the PDF/Excel export read the same rows. Out-of-pocket view unchanged (both rows are settlement-withheld, invariant #1).
+- 26/07/17 shape: withheld and combined 30.00 -> 15.00. 26/10/23 shape with both invoices attached: 870.06 -> 435.03; without them 435.03 (unchanged).
+- Pairing rule tightened (`repairInvoicePairing.ts`): a row with its own invoice number pairs only by number, never by amount. Reader bundle rebuilt -> ai-import redeploy first. Dump: 43 weeks identical.
+- Still listed twice (not changed, reported): Audit ledger maintenance rows, Cash Flow history events. `buildAccountantPackage()` has no caller.
 ## 2026-12-06 — Per diem tile on every account's Home (owner)
 
 - The Per diem tile is no longer tied to stored Prime funds: shown for every account with per diem days in the Home period, hidden when 0 or unknown (`app/src/stats/homePerDiem.ts` `homePerDiemOf()`, `HomePerDiemTile` in `HomeHeldFundsGroup.tsx`). Same calculation: days from `computeKpis()`, amount `calcPerDiemDeduction()` with tax_year_data's rate.
