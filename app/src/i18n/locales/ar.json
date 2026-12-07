@@ -351,7 +351,8 @@
       "balanceForward": "رصيد الأسبوع السابق",
       "balanceForwardWhy": "رصيد الأسبوع الماضي مع Prime، سُوّي من هذا الإيداع — ليس ربحًا أو مصروفًا لهذا الأسبوع.",
       "profitEstimate": "الربح (تقدير من البنود)",
-      "crossCheck": "تختلف البنود عن كشف Prime بمقدار {{amount}} (أسبوع {{date}}). يستخدم الربح كشف Prime."
+      "crossCheck": "Some saved line details differ from the statement by {{amount}} (week of {{date}}). Your profit is correct: it comes from the printed statement.",
+      "notSaved": "Line details for the week of {{date}} were not saved because they did not match the statement. Your profit is correct: it comes from the printed statement."
     }
   },
   "deductions": {
@@ -3159,8 +3160,11 @@
     },
     "primeMatch": "Your profit of {{profit}} comes straight from your settlements and matches the carrier's printed statement.",
     "fromSettlements": "Your profit of {{profit}} comes straight from your settlements.",
-    "mismatch_one": "On 1 week the line items differ from the carrier's printed statement. Profit uses the printed statement; this needs a look.",
-    "mismatch_other": "On {{count}} weeks the line items differ from the carrier's printed statement. Profit uses the printed statement; this needs a look.",
+    "mismatch_one": "On 1 week some saved line details differ from the statement.",
+    "mismatch_other": "On {{count}} weeks some saved line details differ from the statement.",
+    "notSaved_one": "Line details for 1 week were not saved because they did not match the statement.",
+    "notSaved_other": "Line details for {{count}} weeks were not saved because they did not match the statement.",
+    "profitFromStatement": "Your profit is correct: it comes from the printed statement.",
     "unexplained": "Unexplained difference {{amount}} — this needs a look.",
     "depositLine": "The bank deposit stays the carrier's figure.",
     "settlements": "Profit per your settlements",

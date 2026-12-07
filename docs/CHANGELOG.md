@@ -10,6 +10,12 @@ oldest-first order, i.e. read "above" as "further down this file".
 
 NEW ENTRIES: add at the top, max ~10 lines each — what changed, files,
 PENDING_SQL §, redeploys, eas update vs native build. Never in CLAUDE.md.
+## 2026-12-06 — "Line items differ" banner: two cases, plain wording (owner)
+
+- Wording and colour only; detection, the $1 threshold and every number unchanged (dump: 43 weeks × 2, zero number differences).
+- `kpi.ts` cross-check entries get `kind`: `notSaved` (statement.linesNotSaved, or no saved line rows) vs `differs`. `profitExplainer.ts`: `notSavedWeeks` counted apart; new case `linesNotSaved` (info, not amber). `ProfitAudit.tsx`: per-week line, amber only for `differs`.
+- Text (7 locales; ar/uk English): "Line details for N weeks were not saved because they did not match the statement." / "On N weeks some saved line details differ from the statement." + "Your profit is correct: it comes from the printed statement." "This needs a look" removed.
+- Ship: `eas update` only. No SQL, no Edge Function.
 ## 2026-12-06 — Prime lease accruals in the line-vs-statement cross-check (owner)
 
 - Device: "On 5 weeks the line items differ" = exactly the lease weeks with a printed EXCESS MILE/TIRE AMOUNT. The statement's ACCRUAL & REIMB FOR TIRE EXP / ACCRUAL EXCESS MILEAGE have no settlement line row.

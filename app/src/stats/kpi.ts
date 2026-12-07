@@ -242,7 +242,10 @@ export type ProfitBridge = {
   difference: number;
   profit: number;
   // Item 6: weeks whose line items differ from Prime's statement by > $1.
-  crossChecks: { settlementId: string; weekEnding: string | null; lineExpenses: number; statementExpenses: number; difference: number }[];
+  // kind (wording only, owner 2026-12-06): 'notSaved' = the week was saved
+  // from the statement alone (linesNotSaved, or no saved line rows);
+  // 'differs' = saved rows that differ. Detection is the same for both.
+  crossChecks: { settlementId: string; weekEnding: string | null; lineExpenses: number; statementExpenses: number; difference: number; kind: 'notSaved' | 'differs' }[];
   // Part 2: every week's source label.
   weeks: { settlementId: string; weekEnding: string | null; verification: SettlementVerification }[];
   // Any Unverified week in the window: profit is an estimate from line items.
@@ -441,7 +444,15 @@ export function computeKpis(inputs: KpiInputs, options: { explain?: boolean } = 
     profit: net,
   });
 
-  const explanation = options.explain === false ? null : explainProfit(inputs, settlements, net, ledger, bridge.crossChecks.length, orphanRows, window);
+  const explanation = options.explain === false ? null : explainProfit(
+          inputs,
+          settlements,
+          net,
+          ledger,
+          { differs: bridge.crossChecks.filter((c) => c.kind === 'differs').length, notSaved: bridge.crossChecks.filter((c) => c.kind === 'notSaved').length },
+          orphanRows,
+          window
+        );
 
   return {
     window,
@@ -485,7 +496,7 @@ function explainProfit(
   settlements: KpiSettlement[],
   profit: number,
   ledger: LedgerRow[],
-  mismatchWeeks: number,
+  mismatch: { differs: number; notSaved: number },
   orphanRows: OrphanRow[] = [],
   window: KpiInputs['window'] = null
 ): ProfitExplanation {
@@ -540,7 +551,8 @@ function explainProfit(
     labels: settlements.map((s) => settlementVerification(s)),
     ledger,
     profit,
-    mismatchWeeks,
+    mismatchWeeks: mismatch.differs,
+    notSavedWeeks: mismatch.notSaved,
     withheld,
     keptKeys,
   });
@@ -609,6 +621,14 @@ function buildProfitBridge(args: {
   const crossChecks = layers.statementWeeks
     .map((w) => {
       const linked = <R extends { settlement_id?: string | null }>(rows: R[]) => rows.filter((r) => r.settlement_id === w.settlementId);
+      const settlement = settlements.find((s) => s.id === w.settlementId);
+      const savedRows =
+        linked(allLinked.deductions).length +
+        linked(allLinked.fuelPurchases).length +
+        linked(allLinked.maintenanceRecords).length +
+        linked(allLinked.tolls).length +
+        linked(allLinked.reimbursements).length;
+      const kind: 'notSaved' | 'differs' = settlement?.statement?.linesNotSaved || savedRows === 0 ? 'notSaved' : 'differs';
       const lineExpenses = canonicalExpenseBreakdown(
         linked(allLinked.deductions),
         linked(allLinked.fuelPurchases),
@@ -618,8 +638,8 @@ function buildProfitBridge(args: {
       ).total +
         // Prime lease accruals the settlement proves (no line row of their
         // own): primeAccrualCrossCheck.ts; 0 for every other week.
-        primeProvenAccrualNet(settlements.find((s) => s.id === w.settlementId) ?? {}, w.ledger);
-      return { settlementId: w.settlementId, weekEnding: w.weekEnding, lineExpenses, statementExpenses: w.expenses, difference: Math.round((lineExpenses - w.expenses) * 100) / 100 };
+        primeProvenAccrualNet(settlement ?? {}, w.ledger);
+      return { settlementId: w.settlementId, weekEnding: w.weekEnding, lineExpenses, statementExpenses: w.expenses, difference: Math.round((lineExpenses - w.expenses) * 100) / 100, kind };
     })
     .filter((c) => Math.abs(c.difference) > 1);
 

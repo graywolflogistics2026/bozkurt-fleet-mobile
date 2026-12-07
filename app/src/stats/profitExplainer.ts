@@ -19,7 +19,9 @@ import { daysBetweenDateOnly, isDateOnly } from '@/src/lib/dateOnly';
 // crossChecks, which are built from settlement-linked rows only — own
 // expenses can never raise one). ONE function, every screen.
 
-export type ExplainerCase = 'none' | 'ownExpenses' | 'primeMatch' | 'extractionMismatch' | 'unexplained';
+// linesNotSaved (owner 2026-12-06): every flagged week was saved from the
+// statement alone (no saved line rows) - information, never amber.
+export type ExplainerCase = 'none' | 'ownExpenses' | 'primeMatch' | 'extractionMismatch' | 'linesNotSaved' | 'unexplained';
 export type ExplainerTone = 'neutral' | 'info' | 'warning';
 export type SettlementsLabel = SettlementVerification | null;
 
@@ -68,7 +70,10 @@ export type ProfitExplanation = {
   // A − B − C, rounded to the cent; 0 when everything is explained.
   residual: number;
   possibleDuplicates: PossibleDuplicate[];
+  // Weeks whose SAVED line rows differ from the statement (amber).
   mismatchWeeks: number;
+  // Weeks saved from the statement alone (no saved line rows): neutral.
+  notSavedWeeks: number;
 };
 
 const round2 = (n: number) => {
@@ -131,6 +136,7 @@ export function buildProfitExplanation(args: {
   ledger: LedgerRow[];
   profit: number;
   mismatchWeeks: number;
+  notSavedWeeks?: number;
   withheld: WithheldLine[];
   keptKeys: ReadonlySet<string>;
 }): ProfitExplanation {
@@ -159,6 +165,7 @@ export function buildProfitExplanation(args: {
   let kase: ExplainerCase = 'none';
   if (residual !== 0) kase = 'unexplained';
   else if (args.mismatchWeeks > 0) kase = 'extractionMismatch';
+  else if ((args.notSavedWeeks ?? 0) > 0) kase = 'linesNotSaved';
   else if (ownRows.length > 0) kase = 'ownExpenses';
   else if (settlementsLabel === 'verified_prime') kase = 'primeMatch';
 
@@ -173,5 +180,6 @@ export function buildProfitExplanation(args: {
     residual,
     possibleDuplicates,
     mismatchWeeks: args.mismatchWeeks,
+    notSavedWeeks: args.notSavedWeeks ?? 0,
   };
 }

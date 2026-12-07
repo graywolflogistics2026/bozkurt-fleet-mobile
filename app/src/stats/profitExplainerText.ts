@@ -21,8 +21,19 @@ export function explanationSentence(e: ProfitExplanation, t: T, money: (n: numbe
   switch (e.case) {
     case 'unexplained':
       return t('profitExplainer.unexplained', { amount: money(Math.abs(e.residual)) });
+    // Line-vs-statement weeks (owner 2026-12-06): saved rows that differ
+    // (amber) and weeks saved from the statement alone (neutral) are counted
+    // apart; profit is the statement's either way.
     case 'extractionMismatch':
-      return [t('profitExplainer.mismatch', { count: e.mismatchWeeks }), own].filter(Boolean).join(' ');
+    case 'linesNotSaved':
+      return [
+        e.mismatchWeeks > 0 ? t('profitExplainer.mismatch', { count: e.mismatchWeeks }) : null,
+        e.notSavedWeeks > 0 ? t('profitExplainer.notSaved', { count: e.notSavedWeeks }) : null,
+        t('profitExplainer.profitFromStatement'),
+        own,
+      ]
+        .filter(Boolean)
+        .join(' ');
     case 'ownExpenses':
       return own;
     case 'primeMatch':

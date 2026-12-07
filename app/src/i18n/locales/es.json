@@ -351,7 +351,8 @@
       "balanceForward": "Saldo de la semana anterior",
       "balanceForwardWhy": "El saldo de la semana pasada con Prime, liquidado con este depósito — no es ganancia ni gasto de esta semana.",
       "profitEstimate": "Ganancia (estimación a partir de las líneas)",
-      "crossCheck": "Las líneas difieren del estado de Prime en {{amount}} (semana del {{date}}). La ganancia usa el estado de Prime."
+      "crossCheck": "Algunas partidas guardadas difieren del estado de cuenta en {{amount}} (semana del {{date}}). Tu ganancia es correcta: viene del estado de cuenta impreso.",
+      "notSaved": "Las partidas de la semana del {{date}} no se guardaron porque no coincidían con el estado de cuenta. Tu ganancia es correcta: viene del estado de cuenta impreso."
     }
   },
   "deductions": {
@@ -3159,8 +3160,11 @@
     },
     "primeMatch": "Tu ganancia de {{profit}} sale directamente de tus settlements y coincide con el estado de cuenta impreso del transportista.",
     "fromSettlements": "Tu ganancia de {{profit}} sale directamente de tus settlements.",
-    "mismatch_one": "En 1 semana las partidas no coinciden con el estado de cuenta impreso del transportista. La ganancia usa el estado impreso; conviene revisarlo.",
-    "mismatch_other": "En {{count}} semanas las partidas no coinciden con el estado de cuenta impreso del transportista. La ganancia usa el estado impreso; conviene revisarlo.",
+    "mismatch_one": "En 1 semana algunas partidas guardadas no coinciden con el estado de cuenta.",
+    "mismatch_other": "En {{count}} semanas algunas partidas guardadas no coinciden con el estado de cuenta.",
+    "notSaved_one": "Las partidas de 1 semana no se guardaron porque no coincidían con el estado de cuenta.",
+    "notSaved_other": "Las partidas de {{count}} semanas no se guardaron porque no coincidían con el estado de cuenta.",
+    "profitFromStatement": "Tu ganancia es correcta: viene del estado de cuenta impreso.",
     "unexplained": "Diferencia sin explicar de {{amount}}: conviene revisarlo.",
     "depositLine": "El depósito bancario sigue siendo la cifra del transportista.",
     "settlements": "Ganancia según tus settlements",

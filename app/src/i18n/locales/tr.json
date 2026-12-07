@@ -351,7 +351,8 @@
       "balanceForward": "Önceki haftadan devreden bakiye",
       "balanceForwardWhy": "Geçen haftanın Prime ile bakiyesi, bu yatırılan tutardan kapatıldı — bu haftanın kârı veya gideri değil.",
       "profitEstimate": "Kâr (satırlardan tahmin)",
-      "crossCheck": "Satırlar Prime tablosundan {{amount}} farklı ({{date}} haftası). Kâr Prime tablosunu kullanır."
+      "crossCheck": "Kaydedilen bazı kalemler ekstreden {{amount}} farklı ({{date}} haftası). Kârınız doğru: basılı ekstreden alınıyor.",
+      "notSaved": "{{date}} haftasının kalemleri ekstreyle uyuşmadığı için kaydedilmedi. Kârınız doğru: basılı ekstreden alınıyor."
     }
   },
   "deductions": {
@@ -3159,8 +3160,11 @@
     },
     "primeMatch": "{{profit}} kârın doğrudan settlement'larından geliyor ve taşıyıcının basılı ekstresiyle uyuşuyor.",
     "fromSettlements": "{{profit}} kârın doğrudan settlement'larından geliyor.",
-    "mismatch_one": "1 haftada kalemler taşıyıcının basılı ekstresiyle uyuşmuyor. Kâr basılı ekstreden alınıyor; buna bir bakmak gerek.",
-    "mismatch_other": "{{count}} haftada kalemler taşıyıcının basılı ekstresiyle uyuşmuyor. Kâr basılı ekstreden alınıyor; buna bir bakmak gerek.",
+    "mismatch_one": "1 haftada kaydedilen bazı kalemler ekstreden farklı.",
+    "mismatch_other": "{{count}} haftada kaydedilen bazı kalemler ekstreden farklı.",
+    "notSaved_one": "1 haftanın kalemleri ekstreyle uyuşmadığı için kaydedilmedi.",
+    "notSaved_other": "{{count}} haftanın kalemleri ekstreyle uyuşmadığı için kaydedilmedi.",
+    "profitFromStatement": "Kârınız doğru: basılı ekstreden alınıyor.",
     "unexplained": "Açıklanamayan fark {{amount}} — buna bir bakmak gerek.",
     "depositLine": "Banka yatırımı taşıyıcının rakamı olarak kalır.",
     "settlements": "Settlement'larına göre kâr",

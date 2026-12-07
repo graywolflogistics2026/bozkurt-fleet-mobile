@@ -192,9 +192,13 @@ export function ProfitBridgeView({
         </Text>
         <Text style={{ color: bridge.profit < 0 ? colors.red : colors.green, fontWeight: '700' }}>{money(bridge.profit)}</Text>
       </View>
+      {/* Saved rows that differ: amber. A week saved from the statement
+          alone: neutral information (owner 2026-12-06). */}
       {bridge.crossChecks.map((c) => (
-        <MutedText key={c.settlementId} style={{ marginTop: spacing.xs, color: colors.orange }}>
-          {t('dashboard.profitBridge.crossCheck', { amount: money(Math.abs(c.difference)), date: c.weekEnding ? date(c.weekEnding) : '—' })}
+        <MutedText key={c.settlementId} style={{ marginTop: spacing.xs, ...(c.kind === 'differs' ? { color: colors.orange } : {}) }}>
+          {c.kind === 'differs'
+            ? t('dashboard.profitBridge.crossCheck', { amount: money(Math.abs(c.difference)), date: c.weekEnding ? date(c.weekEnding) : '—' })
+            : t('dashboard.profitBridge.notSaved', { date: c.weekEnding ? date(c.weekEnding) : '—' })}
         </MutedText>
       ))}
       <MutedText style={{ marginTop: spacing.sm, fontSize: typography.size.xs }}>{t('dashboard.profitBridge.reimbursementNote')}</MutedText>

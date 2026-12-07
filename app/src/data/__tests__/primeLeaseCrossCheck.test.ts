@@ -161,11 +161,12 @@ describe('a difference the settlement does not prove still shows', () => {
     expect(kpi(store, '2026-06-26', old).bridge.crossChecks.map((c) => c.difference)).toEqual([-193.86]);
   });
 
-  test('a week with no saved line rows still says "needs a look"', async () => {
+  test('a week with no saved line rows is still flagged (neutral: saved from the statement alone)', async () => {
     const store = await save(leaseWeek('2026-10-23'));
     const k = kpi({ ...store, deductions: [], reimbursements: [] }, '2026-10-23');
     expect(k.bridge.crossChecks.map((c) => c.difference)).toEqual([r2(-3798.65 + 74.02)]);
-    expect(k.explanation!.case).toBe('extractionMismatch');
+    expect(k.bridge.crossChecks.map((c) => c.kind)).toEqual(['notSaved']);
+    expect([k.explanation!.case, k.explanation!.tone, k.explanation!.notSavedWeeks, k.explanation!.mismatchWeeks]).toEqual(['linesNotSaved', 'info', 1, 0]);
   });
 });
 
@@ -195,5 +196,123 @@ describe('unchanged behaviour', () => {
     const meta = { pagesTotal: 6, contentPages: [1, 2, 3, 4, 5, 6], attachmentPages: [] };
     expect(printedExcessMileTireToStore(readingToExtraction(leaseReading(leaseWeek('2026-10-23'), { recap: '74.03-' }), meta))).toBeNull();
     expect(printedExcessMileTireToStore(readingToExtraction(leaseReading(leaseWeek('2026-10-23'), { accounts: null }), meta))).toBe(-74.02);
+  });
+});
+
+// WORDING (owner 2026-12-06): a week saved from the statement alone is
+// neutral information, saved rows that differ stay amber; the two are
+// counted apart and "this needs a look" is gone. Detection and every
+// number are unchanged.
+import en from '@/src/i18n/locales/en.json';
+import { explanationSentence } from '@/src/stats/profitExplainerText';
+
+function tEn(key: string, opts: Record<string, unknown> = {}): string {
+  const pick = (k: string) => k.split('.').reduce<any>((o, p) => (o == null ? undefined : o[p]), en);
+  const plural = typeof opts.count === 'number' ? pick(`${key}_${opts.count === 1 ? 'one' : 'other'}`) : undefined;
+  const text = plural ?? pick(key);
+  if (typeof text !== 'string') throw new Error(`missing ${key}`);
+  return text.replace(/\{\{(\w+)\}\}/g, (_, n) => String(opts[n]));
+}
+const money = (n: number) => `$${n.toFixed(2)}`;
+
+async function saveMany(weeks: LeaseWeek[]) {
+  mockClient = createFakeSupabase({
+    profiles: [{ user_id: USER, business_balance: 0 }],
+    trucks: [{ id: TRUCK, user_id: USER, unit_number: null, ownership: 'leased' }],
+    carrier_code_maps: CODES,
+    category_learning_rules: [
+      { user_id: USER, keyword: 'ND', category: 'Repairs & Maintenance', carrier: 'PRIME INC', economic_class: 'EXPENSE_VARIABLE' },
+      { user_id: USER, keyword: 'NE', category: 'Lease & Rent', carrier: 'PRIME INC', economic_class: 'EXPENSE_FIXED' },
+    ],
+  });
+  for (const w of weeks) {
+    await saveExtraction({ importDate: addDays(w.weekEnding, 1), extraction: read(w), userId: USER, truckId: TRUCK, driverId: null, driverShareAmount: null, fileUri: null, fileExt: 'pdf', mediaType: 'application/pdf', createContribution: false });
+  }
+  return mockClient.__store as Record<string, any[]>;
+}
+
+const PERIOD = { startIso: '2026-06-20', endIso: '2026-10-23' };
+function periodKpi(store: Record<string, any[]>) {
+  return computeKpis({
+    trucks: [{ id: TRUCK, unit_number: null } as any],
+    settlements: store.settlements,
+    loads: store.loads ?? [],
+    deductions: store.deductions ?? [],
+    fuelPurchases: store.fuel_purchases ?? [],
+    maintenanceRecords: store.maintenance_records ?? [],
+    tolls: store.tolls ?? [],
+    reimbursements: store.reimbursements ?? [],
+    truckScope: TRUCK,
+    window: PERIOD,
+  });
+}
+const idOf = (store: Record<string, any[]>, iso: string) => store.settlements.find((s) => s.week_ending === iso)!.id;
+
+describe('banner wording: saved from the statement alone vs saved rows that differ', () => {
+  test('both cases in one period, and nothing for a week with no difference', async () => {
+    const store = await saveMany([leaseWeek('2026-06-26'), leaseWeek('2026-07-17'), leaseWeek('2026-10-23')]);
+    const id0626 = idOf(store, '2026-06-26');
+    const id1023 = idOf(store, '2026-10-23');
+    // 06/26: no saved line rows. 10/23: a printed amount its accruals do not prove.
+    const changed = {
+      ...store,
+      deductions: store.deductions.filter((d) => d.settlement_id !== id0626),
+      reimbursements: store.reimbursements.filter((r) => r.settlement_id !== id0626),
+      settlements: store.settlements.map((s) => (s.id === id1023 ? { ...s, statement: { ...s.statement, printed: { ...s.statement.printed, excessMileTire: -80 } } } : s)),
+    };
+    const before = periodKpi(store);
+    const k = periodKpi(changed);
+    expect(k.bridge.crossChecks.map((c) => [c.weekEnding, c.kind, c.difference])).toEqual([
+      ['2026-06-26', 'notSaved', r2(-6522.06 + 193.86)],
+      ['2026-10-23', 'differs', -74.02],
+    ]);
+    // 07/17 has no difference: no entry. Numbers are the statement's either way.
+    expect([r2(k.net), r2(k.deposits), k.bridge.difference]).toEqual([r2(before.net), r2(before.deposits), 0]);
+    const e = k.explanation!;
+    expect([e.case, e.tone, e.mismatchWeeks, e.notSavedWeeks]).toEqual(['extractionMismatch', 'warning', 1, 1]);
+    expect(explanationSentence(e, tEn, money, 'period')).toBe(
+      'On 1 week some saved line details differ from the statement. Line details for 1 week were not saved because they did not match the statement. Your profit is correct: it comes from the printed statement.'
+    );
+    // The sheet: one line per week, each case its own text.
+    expect(tEn('dashboard.profitBridge.crossCheck', { amount: money(74.02), date: '10/23/2026' })).toBe(
+      'Some saved line details differ from the statement by $74.02 (week of 10/23/2026). Your profit is correct: it comes from the printed statement.'
+    );
+    expect(tEn('dashboard.profitBridge.notSaved', { date: '6/26/2026' })).toBe(
+      'Line details for the week of 6/26/2026 were not saved because they did not match the statement. Your profit is correct: it comes from the printed statement.'
+    );
+  });
+
+  test('only weeks saved from the statement alone: neutral information, counted as weeks', async () => {
+    const store = await saveMany([leaseWeek('2026-06-26'), leaseWeek('2026-07-17'), leaseWeek('2026-10-23')]);
+    const keep = new Set([idOf(store, '2026-07-17')]);
+    const k = periodKpi({ ...store, deductions: store.deductions.filter((d) => keep.has(d.settlement_id)), reimbursements: store.reimbursements.filter((r) => keep.has(r.settlement_id)) });
+    expect(k.bridge.crossChecks.map((c) => c.kind)).toEqual(['notSaved', 'notSaved']);
+    const e = k.explanation!;
+    expect([e.case, e.tone, e.mismatchWeeks, e.notSavedWeeks]).toEqual(['linesNotSaved', 'info', 0, 2]);
+    expect(explanationSentence(e, tEn, money, 'period')).toBe(
+      'Line details for 2 weeks were not saved because they did not match the statement. Your profit is correct: it comes from the printed statement.'
+    );
+  });
+
+  test('statement.linesNotSaved counts as saved from the statement alone even with a kept PR row', async () => {
+    const store = await saveMany([leaseWeek('2026-10-23')]);
+    const flagged = { ...store, settlements: store.settlements.map((s) => ({ ...s, statement: { ...s.statement, linesNotSaved: true } })), deductions: store.deductions.slice(0, 1) };
+    expect(periodKpi(flagged).bridge.crossChecks.map((c) => c.kind)).toEqual(['notSaved']);
+  });
+
+  test('no week with a difference: no banner', async () => {
+    const store = await saveMany([leaseWeek('2026-06-26'), leaseWeek('2026-07-17'), leaseWeek('2026-10-23')]);
+    const k = periodKpi(store);
+    expect(k.bridge.crossChecks).toEqual([]);
+    expect(k.explanation!.case).not.toMatch(/extractionMismatch|linesNotSaved/);
+  });
+
+  test('"this needs a look" is gone from every locale', () => {
+    for (const loc of ['en', 'es', 'ru', 'tr', 'hi', 'ar', 'uk']) {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const j = require(`@/src/i18n/locales/${loc}.json`);
+      const texts = [j.profitExplainer.mismatch_one, j.profitExplainer.mismatch_other, j.profitExplainer.notSaved_one, j.profitExplainer.notSaved_other, j.profitExplainer.profitFromStatement, j.dashboard.profitBridge.crossCheck, j.dashboard.profitBridge.notSaved];
+      for (const s of texts) expect(typeof s === 'string' && s.length > 0 && !/needs a look/i.test(s)).toBe(true);
+    }
   });
 });
