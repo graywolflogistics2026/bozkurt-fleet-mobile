@@ -3342,8 +3342,10 @@
         "oldReader": "Este archivo se leyó con el lector anterior. Léalo de nuevo con el lector nuevo.",
         "tooManyRuns": "La lectura tardó demasiado y se detuvo.",
         "startRefused": "La importación no pudo iniciarse ({{step}}).",
-        "ruleGap": "La diferencia {{amount}} es igual al impreso {{label}}. Su documento está bien: nuestra regla de lectura lo omitió. Esta lectura no se contó.",
-        "ruleGapSign": "El {{label}} impreso {{printed}} y nuestra lectura {{read}} solo difieren en el signo. Su documento está bien: nuestra regla de signos es incorrecta. Esta lectura no se contó y no hay segunda lectura."
+        "ruleGap": "Su estado de cuenta imprime {{label}} {{amount}}, y la app todavía no cuenta esa línea. No se guardó nada; la lectura fue gratis.",
+        "ruleGapSign": "El {{label}} impreso {{printed}} y nuestra lectura {{read}} solo difieren en el signo. Su documento está bien: nuestra regla de signos es incorrecta. Esta lectura no se contó y no hay segunda lectura.",
+        "layoutBlankTotal": "Su estado de cuenta imprime {{label}} sin importe. La app todavía no puede leer este formato. No se guardó nada; no se gastaron más lecturas.",
+        "layoutTotalNotPrinted": "Su estado de cuenta no imprime {{label}}. La app todavía no puede leer este formato. No se guardó nada; no se gastaron más lecturas."
       },
       "modelError": "Error de la IA: {{error}}",
       "error": {

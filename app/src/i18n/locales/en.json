@@ -3342,8 +3342,10 @@
         "oldReader": "This file was read by the old reader. Read it again with the new reader.",
         "tooManyRuns": "Reading took too long and was stopped.",
         "startRefused": "The import could not start ({{step}}).",
-        "ruleGap": "The difference {{amount}} equals the printed {{label}}. Your document is fine: our reading rule missed it. This read was not counted.",
-        "ruleGapSign": "The printed {{label}} {{printed}} and our reading {{read}} differ only by sign. Your document is fine: our sign rule is wrong. This read was not counted and there is no second read."
+        "ruleGap": "Your statement prints {{label}} {{amount}}, and the app does not count that line yet. Nothing was saved; the read was free.",
+        "ruleGapSign": "The printed {{label}} {{printed}} and our reading {{read}} differ only by sign. Your document is fine: our sign rule is wrong. This read was not counted and there is no second read.",
+        "layoutBlankTotal": "Your statement prints {{label}} with no amount. The app cannot read this layout yet. Nothing was saved; no more reads were spent.",
+        "layoutTotalNotPrinted": "Your statement does not print {{label}}. The app cannot read this layout yet. Nothing was saved; no more reads were spent."
       },
       "modelError": "AI error: {{error}}",
       "error": {

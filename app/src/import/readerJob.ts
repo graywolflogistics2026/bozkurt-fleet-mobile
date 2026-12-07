@@ -155,7 +155,10 @@ export const READER_REASON_KEY: Record<string, string> = {
 export function readerFailureLines(view: Extract<ReaderJobView, { state: 'failed' }>, t: T, value: (v: number | string) => string = (v) => String(v)): string[] {
   const f = view.failure;
   const lines: string[] = [];
-  if (f.reason in GATE_FAIL_REASON_KEY) lines.push(t(GATE_FAIL_REASON_KEY[f.reason as GateFailReason]));
+  const layout = (f as ReaderFailure).deterministic;
+  // Stage 5b D5: a layout fact gets its own plain line (no more reads spent).
+  if (layout) lines.push(t(layout.kind === 'blank_total' ? 'importFlow.reader.reason.layoutBlankTotal' : 'importFlow.reader.reason.layoutTotalNotPrinted', { label: layout.label }));
+  else if (f.reason in GATE_FAIL_REASON_KEY) lines.push(t(GATE_FAIL_REASON_KEY[f.reason as GateFailReason]));
   else if (f.reason === 'rule_gap' && (f as ReaderFailure).ruleGap) {
     // Round 2 item H: the printed figure that explains the difference, then
     // the failing check with printed vs read.
@@ -199,6 +202,7 @@ export function readerReportLines(job: Pick<ImportJob, 'status' | 'createdAt'> &
     lines.push(`Failure: ${f.reason}${f.check ? ` · ${f.check} printed ${f.printed ?? '?'} read ${f.read ?? '?'}` : ''}${f.error ? ` · ${f.error}` : ''}`);
     if (f.ruleGap?.kind === 'sign') lines.push(`Rule gap: sign · printed ${f.ruleGap.label} ${f.printed ?? '?'} vs read ${f.read ?? '?'}, same size ${f.ruleGap.amount} (not counted, no second read)`);
     else if (f.ruleGap) lines.push(`Rule gap: difference ${f.ruleGap.difference} = printed ${f.ruleGap.label} (not counted, no second read)`);
+    if (f.deterministic) lines.push(`Layout: ${f.deterministic.kind} · ${f.deterministic.label} (no second read, no Read again)`);
   }
   for (const row of costByRole(r.cost)) lines.push(`Cost ${row.role}: ${row.calls} call(s) · ${row.inputTokens} in / ${row.outputTokens} out · ${usd(row.usd)}`);
   if (r.cost.length > 0) lines.push(`Cost total: ${usd(totalCost(r.cost))}`);

@@ -3342,8 +3342,10 @@
         "oldReader": "Bu dosya eski okuyucuyla okundu. Yeni okuyucuyla tekrar okuyun.",
         "tooManyRuns": "Okuma çok uzun sürdü ve durduruldu.",
         "startRefused": "İçe aktarma başlatılamadı ({{step}}).",
-        "ruleGap": "Fark {{amount}}, basılı {{label}} tutarına eşit. Belgeniz doğru: okuma kuralımız bunu atladı. Bu okuma sayılmadı.",
-        "ruleGapSign": "Basılı {{label}} {{printed}} ile okumamız {{read}} yalnızca işaretle farklı. Belgeniz doğru: işaret kuralımız yanlış. Bu okuma sayılmadı ve ikinci okuma yapılmadı."
+        "ruleGap": "Ekstrenizde {{label}} {{amount}} basılı ve uygulama bu satırı henüz saymıyor. Hiçbir şey kaydedilmedi; okuma ücretsizdi.",
+        "ruleGapSign": "Basılı {{label}} {{printed}} ile okumamız {{read}} yalnızca işaretle farklı. Belgeniz doğru: işaret kuralımız yanlış. Bu okuma sayılmadı ve ikinci okuma yapılmadı.",
+        "layoutBlankTotal": "Ekstrenizde {{label}} tutarsız basılı. Uygulama bu düzeni henüz okuyamıyor. Hiçbir şey kaydedilmedi; başka okuma harcanmadı.",
+        "layoutTotalNotPrinted": "Ekstrenizde {{label}} basılı değil. Uygulama bu düzeni henüz okuyamıyor. Hiçbir şey kaydedilmedi; başka okuma harcanmadı."
       },
       "modelError": "Yapay zeka hatası: {{error}}",
       "error": {

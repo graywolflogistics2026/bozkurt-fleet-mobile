@@ -19,6 +19,9 @@ export type ContentRange = {
   // reads 1..statementFirst-1 and statementFirst..last); null = none.
   statementFirst: number | null;
   cashFlowPrinted: boolean;
+  // Stage 5b D-RR: the range call saw no statement page, no TOTAL STATEMENT
+  // and no TOTAL CASH FLOW row. Optional: ranges stored before it lack it.
+  noStatementFound?: boolean;
   attachmentPages: number[];
   attachmentsNotRead: number;
 };
@@ -41,7 +44,8 @@ export function contentRange(reply: RangeReply, totalPages: number): RangeResult
   if (last == null) return { ok: false, reason: 'range_not_found' };
   const statementPages = pages.filter((p) => p.kind === 'statement' && p.page <= last).map((p) => p.page);
   const statementFirst = statementPages.length > 0 ? Math.min(...statementPages) : null;
-  return { ok: true, range: rangeOf(reply, totalPages, last, statementFirst != null && statementFirst > 1 ? statementFirst : null, cashFlow != null) };
+  const range = rangeOf(reply, totalPages, last, statementFirst != null && statementFirst > 1 ? statementFirst : null, cashFlow != null);
+  return { ok: true, range: { ...range, noStatementFound: statementPages.length === 0 && statementTotal == null && cashFlow == null } };
 }
 
 function rangeOf(reply: RangeReply, totalPages: number, last: number, statementFirst: number | null, cashFlowPrinted: boolean): ContentRange {

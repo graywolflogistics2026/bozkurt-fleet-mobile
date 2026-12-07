@@ -2776,7 +2776,8 @@ function contentRange(reply, totalPages) {
   if (last == null) return { ok: false, reason: "range_not_found" };
   const statementPages = pages.filter((p) => p.kind === "statement" && p.page <= last).map((p) => p.page);
   const statementFirst = statementPages.length > 0 ? Math.min(...statementPages) : null;
-  return { ok: true, range: rangeOf(reply, totalPages, last, statementFirst != null && statementFirst > 1 ? statementFirst : null, cashFlow != null) };
+  const range = rangeOf(reply, totalPages, last, statementFirst != null && statementFirst > 1 ? statementFirst : null, cashFlow != null);
+  return { ok: true, range: { ...range, noStatementFound: statementPages.length === 0 && statementTotal == null && cashFlow == null } };
 }
 function rangeOf(reply, totalPages, last, statementFirst, cashFlowPrinted) {
   const after = [];
@@ -3211,6 +3212,27 @@ function explainMismatch(reading, failure) {
   }
   return null;
 }
+var GATE_MISSING_TOTAL = {
+  totalRevenue: "weekTotalRevenue",
+  totalOperatingExpenses: "weekTotalOperatingExpenses",
+  totalStatement: "weekTotalStatement",
+  variableCosts: "weekTotalVariableCosts",
+  fixedCost: "weekTotalFixedCost"
+};
+function deterministicLayout(reading, failure, range) {
+  if (failure.reason !== "statement_not_read") return null;
+  const missing = failure.failures ?? [];
+  if (missing.length === 0 || !missing.every((m) => m in GATE_MISSING_TOTAL)) return null;
+  const rows = reading.statement?.rows ?? [];
+  const printedWithoutAmount = (field) => rows.find((r) => totalFieldOfLabel(r.label) === field && cell(r.weeks) === 0);
+  const blank = missing.map((m) => printedWithoutAmount(GATE_MISSING_TOTAL[m]));
+  if (blank.every((r) => r != null)) return { kind: "blank_total", label: blank[0].label.trim() };
+  const noTotalStatementRow = !rows.some((r) => totalFieldOfLabel(r.label) === "weekTotalStatement");
+  if (missing.includes("totalStatement") && range?.noStatementFound === true && noTotalStatementRow) {
+    return { kind: "total_not_printed", label: "TOTAL STATEMENT OF INCOME & EXPENSE" };
+  }
+  return null;
+}
 function decideReading(p, reading, ctx) {
   const range = p.range;
   const extraction = readingToExtraction(reading, {
@@ -3228,6 +3250,8 @@ function decideReading(p, reading, ctx) {
   }
   const gap = explainMismatch(reading, verdict.failure);
   if (gap) return t(failed({ ...p, reads: record("failed", "rule_gap") }, { ...verdict.failure, reason: "rule_gap", ruleGap: gap }), extraction);
+  const layout = deterministicLayout(reading, verdict.failure, range);
+  if (layout) return t(failed({ ...p, reads: record("failed", verdict.failure.reason) }, { ...verdict.failure, deterministic: layout }), extraction);
   const reads = record("failed", verdict.failure.reason);
   if (same) return t(failed({ ...p, reads }, { ...verdict.failure, reason: verdict.failure.reason }), extraction);
   if (p.readsStarted < MAX_CONTENT_READS) return t({ ...p, reads, step: "content", lastReadCause: "auto" }, extraction);
@@ -3244,6 +3268,7 @@ function afterAnswers(p, extraction, answers, ctx) {
 }
 function canReadAgain(p) {
   if (p.state !== "failed" || p.readsStarted >= MAX_READS_HARD) return false;
+  if (p.failure?.deterministic) return false;
   if (p.range == null) return p.failure?.reason === "range_not_found" && p.cost.filter((c) => c.role === "range").length < 3;
   return chargedReads(p) < MAX_CONTENT_READS;
 }
@@ -3478,6 +3503,7 @@ export {
   costEntry,
   costOf,
   decideReading,
+  deterministicLayout,
   evaluateSettlementGate,
   explainMismatch,
   isChargedRead,

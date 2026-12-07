@@ -10,6 +10,12 @@ oldest-first order, i.e. read "above" as "further down this file".
 
 NEW ENTRIES: add at the top, max ~10 lines each — what changed, files,
 PENDING_SQL §, redeploys, eas update vs native build. Never in CLAUDE.md.
+## 2026-12-06 — No wasted re-reads on a layout fact; plain one-line reasons (stage 5b D4+D5, owner)
+
+- `docs/decisions/prime-lease-program-weeks-proposal.md` sections 3-4. `settlementReader/machine.ts` `deterministicLayout()`: a statement_not_read whose every missing TOTAL row was copied with WEEKS printed .00 (`blank_total`), or with no statement page / TOTAL STATEMENT in the range call nor in the read (`total_not_printed`, new optional `ContentRange.noStatementFound`), fails after the first read: no automatic read, `canReadAgain()` false. A BLANK cell is not proof (a value can be dropped, 07/17 test) and still re-reads, like every other failure.
+- `readerJob.ts`: the plain reasons `importFlow.reader.reason.layoutBlankTotal` / `layoutTotalNotPrinted`; `ruleGap` text replaced by the plain one-liner (same key and parameters). 7 locales. Diagnostics line "Layout: ...".
+- Tests: `deterministicReads.test.ts`; `ruleGap.test.ts` first line updated to the new text.
+- Ship: `npm run build:reader` (done), ai-import redeploy FIRST, then `eas update`. No SQL.
 ## 2026-12-06 — Prime zero-revenue first week and negative week without cash flow (stage 5b R1+R2, owner)
 
 - `docs/decisions/prime-lease-program-weeks-proposal.md` D1+D2. New `app/src/import/primeZeroRevenue.ts` (Prime only): TOTAL REVENUE = 0 is derived only when at least two printed revenue rows of the settlement pages (TOTAL REV, the recap revenue) are all .00 / NO ENTRY, no revenue value appears anywhere (lines, loads, statement revenue lines and TOTALs), and TOTAL STATEMENT = TOTAL OPERATING EXPENSES to the cent. Works whether or not a blank TOTAL REVENUE row was copied.

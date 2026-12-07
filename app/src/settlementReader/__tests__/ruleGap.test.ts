@@ -44,7 +44,8 @@ test('the difference equals a printed total: failed as our rule gap, no second r
     ruleGap: { check: 'netDueMismatch', difference: 805.5, label: 'TOTAL PAYROLL WITHHELD', amount: 805.5 },
   });
   const lines = readerFailureLines({ state: 'failed', failure: t.progress.failure!, reads: 0, readAgain: null, sameResult: false } as never, lookup, (v) => String(v));
-  expect(lines[0]).toBe('The difference 805.5 equals the printed TOTAL PAYROLL WITHHELD. Your document is fine: our reading rule missed it. This read was not counted.');
+  // Stage 5b D5: the plain one-line reason.
+  expect(lines[0]).toBe('Your statement prints TOTAL PAYROLL WITHHELD 805.5, and the app does not count that line yet. Nothing was saved; the read was free.');
   expect(lines).toContain('NET AMOUNT DUE UNIT: printed 425.47, read 1230.97');
   expect(lines.join(' ')).not.toMatch(/reads used/i);
 });

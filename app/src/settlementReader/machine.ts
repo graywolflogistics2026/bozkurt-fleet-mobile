@@ -17,6 +17,7 @@ import type { CostEntry } from './cost';
 import type { ContentRange, RangeResult } from './range';
 import { combineParts, type AttachmentReply, type ContentReading, type SettlementPart, type StatementPart } from './schema';
 import { cell, readingToExtraction } from './toExtraction';
+import { totalFieldOfLabel, type StatementTotalField } from '@/src/import/statementTotalLabels';
 
 export const READER_VERSION = 2;
 export const MAX_CONTENT_READS = 2;
@@ -64,7 +65,13 @@ export type ReaderFailure = {
   details?: { check: string; printed: number | string; read: number | string }[];
   // rule_gap: the printed figure that explains the difference.
   ruleGap?: RuleGap;
+  // Stage 5b D-RR: a layout fact the read saw clearly; no second read.
+  deterministic?: DeterministicLayout;
 };
+// 'blank_total': every missing statement TOTAL row IS printed with its
+// WEEKS amount as an explicit .00. 'total_not_printed': the range call found no
+// statement page and no TOTAL STATEMENT, and the read has no such row.
+export type DeterministicLayout = { kind: 'blank_total' | 'total_not_printed'; label: string };
 
 export type ReadRecord = { n: number; signature: string; outcome: 'ready' | 'needs_input' | 'failed' | 'model_failed'; reason?: string };
 
@@ -293,6 +300,36 @@ export function explainMismatch(reading: ContentReading, failure: ReaderFailure)
   return null;
 }
 
+// NO WASTED RE-READS (stage 5b D-RR, owner 2026-12-06; 26/01/16 used the 4
+// hard-cap reads, about $0.51, all statement_not_read). A failure that is a
+// layout fact the first read saw clearly cannot change on a second read:
+// no automatic read, no [Read again]. Only these two cases; everything
+// else (a TOTAL row not copied, a page that failed, a mismatch) re-reads.
+const GATE_MISSING_TOTAL: Record<string, StatementTotalField> = {
+  totalRevenue: 'weekTotalRevenue',
+  totalOperatingExpenses: 'weekTotalOperatingExpenses',
+  totalStatement: 'weekTotalStatement',
+  variableCosts: 'weekTotalVariableCosts',
+  fixedCost: 'weekTotalFixedCost',
+};
+export function deterministicLayout(reading: ContentReading, failure: ReaderFailure, range: ContentRange | null): DeterministicLayout | null {
+  if (failure.reason !== 'statement_not_read') return null;
+  const missing = failure.failures ?? [];
+  if (missing.length === 0 || !missing.every((m) => m in GATE_MISSING_TOTAL)) return null;
+  const rows = reading.statement?.rows ?? [];
+  // Only a WEEKS cell copied as an explicit zero (".00") proves the layout.
+  // A BLANK cell does not: the model can drop a printed value (07/17 device
+  // test, TOTAL STATEMENT read with a blank WEEKS cell), so it re-reads.
+  const printedWithoutAmount = (field: StatementTotalField) => rows.find((r) => totalFieldOfLabel(r.label) === field && cell(r.weeks) === 0);
+  const blank = missing.map((m) => printedWithoutAmount(GATE_MISSING_TOTAL[m]));
+  if (blank.every((r) => r != null)) return { kind: 'blank_total', label: blank[0]!.label.trim() };
+  const noTotalStatementRow = !rows.some((r) => totalFieldOfLabel(r.label) === 'weekTotalStatement');
+  if (missing.includes('totalStatement') && range?.noStatementFound === true && noTotalStatementRow) {
+    return { kind: 'total_not_printed', label: 'TOTAL STATEMENT OF INCOME & EXPENSE' };
+  }
+  return null;
+}
+
 export function decideReading(p: ReaderProgress, reading: ContentReading, ctx: DecideContext): Transition {
   const range = p.range;
   const extraction = readingToExtraction(reading, {
@@ -310,6 +347,8 @@ export function decideReading(p: ReaderProgress, reading: ContentReading, ctx: D
   }
   const gap = explainMismatch(reading, verdict.failure);
   if (gap) return t(failed({ ...p, reads: record('failed', 'rule_gap') }, { ...verdict.failure, reason: 'rule_gap', ruleGap: gap }), extraction);
+  const layout = deterministicLayout(reading, verdict.failure, range);
+  if (layout) return t(failed({ ...p, reads: record('failed', verdict.failure.reason) }, { ...verdict.failure, deterministic: layout }), extraction);
   const reads = record('failed', verdict.failure.reason);
   if (same) return t(failed({ ...p, reads }, { ...verdict.failure, reason: verdict.failure.reason }), extraction);
   if (p.readsStarted < MAX_CONTENT_READS) return t({ ...p, reads, step: 'content', lastReadCause: 'auto' }, extraction);
@@ -336,6 +375,8 @@ export function afterAnswers(p: ReaderProgress, extraction: Extraction, answers:
 // under the hard cap. A failed range call is read again from the range.
 export function canReadAgain(p: ReaderProgress): boolean {
   if (p.state !== 'failed' || p.readsStarted >= MAX_READS_HARD) return false;
+  // A layout fact: reading again cannot change it (D-RR).
+  if (p.failure?.deterministic) return false;
   if (p.range == null) return p.failure?.reason === 'range_not_found' && p.cost.filter((c) => c.role === 'range').length < 3;
   return chargedReads(p) < MAX_CONTENT_READS;
 }
