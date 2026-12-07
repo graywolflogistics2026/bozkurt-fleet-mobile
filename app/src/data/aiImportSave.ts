@@ -58,6 +58,7 @@ import { defaultPerDiemDaysForMiles } from '@/src/tax/perDiem';
 import { carrierPayrollOf } from '@/src/import/carrierPayroll';
 import { saveCarrierPayroll } from '@/src/data/carrierPayrollSave';
 import { printedExcessMileTireToStore } from '@/src/stats/primeAccrualCrossCheck';
+import { statementLtdRows } from '@/src/stats/primeHeldFunds';
 
 // CATEGORY LEARNING LAYER (owner decision 2026-08-05, FULL PARITY
 // follow-up item G) — best-effort read, never blocks a save. Returns []
@@ -410,6 +411,9 @@ export async function saveExtraction(params: SaveExtractionParams): Promise<Save
     // for the line-vs-statement cross-check only (primeAccrualCrossCheck.ts).
     const excessMileTire = printedExcessMileTireToStore(d);
     if (excessMileTire != null) settlementStatement = { ...settlementStatement, printed: { ...settlementStatement.printed, excessMileTire } };
+    // The LTD column of the TOTAL rows (Home tire-fund tie, display only).
+    const ltd = statementLtdRows(d);
+    if (ltd.length > 0) settlementStatement = { ...settlementStatement, ltd };
     // First appearance of an OT LOAD/UNLOAD ADVANCE, OUT OF POCKET COSTS,
     // START UP line, an unknown label, or an unmatched personal payment:
     // the whole document is flagged needs-review (the existing signal).

@@ -8,8 +8,13 @@
 //   accrual. Added in a period = the week's ACCRUAL PERFORMANCE BOND line.
 // - CURRENT TIRE (the operator's refundable tire fund): "balance" is the
 //   balance printed BEFORE this week's settlement; end of week = balance +
-//   this week. Shown ONLY when that ties to the statement's TOTAL TIRES YTD
-//   to the cent, else "—". Added in a period = the weekly "this week".
+//   this week. Shown ONLY when that ties to the statement's TOTAL TIRES LTD
+//   to the cent (the fund carries over the year end; YTD restarts), else
+//   "—". Weeks saved before the LTD cell was stored (2026-12-06) tie to
+//   TOTAL TIRES YTD instead: that only holds while this year's accruals are
+//   the whole fund (the lease's first calendar year), so a later year shows
+//   "—" until the week is imported again. Added in a period = the weekly
+//   "this week".
 // - PRIOR TIRE: carried over with the truck (ownership to confirm), its own
 //   line, never added into the tire fund.
 // - EXCESS MILE is an accrued cost, never a held fund: not shown.
@@ -20,6 +25,8 @@
 import { isPrimeCarrier } from '@/src/import/primeOperatingStatement';
 import { normalizeStatementLabel } from '@/src/import/primeStatementLines';
 import type { SettlementStatement } from '@/src/import/settlementStatement';
+import type { Extraction } from '@/src/import/types';
+import { numOrNull } from '@/src/lib/number';
 import { heldAccountKey } from '@/src/stats/heldByCarrier';
 
 export type HeldFundsSettlement = {
@@ -67,14 +74,39 @@ export function bondAddedOf(s: HeldFundsSettlement): number | null {
   return tw == null ? null : r2(Math.abs(tw));
 }
 
-// End-of-week tire fund, only when it ties to TOTAL TIRES YTD to the cent.
+// End-of-week tire fund, only when it ties to TOTAL TIRES LTD (else, for a
+// week saved without LTD, YTD) to the cent.
 export function tireEndOf(s: HeldFundsSettlement): number | null {
   const row = find(s, CURRENT_TIRE);
   if (row?.balance == null || row.thisWeek == null) return null;
   const end = r2(row.balance + row.thisWeek);
-  const ytd = (s.statement?.ytd ?? []).find((y) => normalizeStatementLabel(y.label) === 'TOTAL TIRES')?.ytd;
-  if (ytd == null || cents(Math.abs(ytd)) !== cents(end)) return null;
+  const ltdRows = s.statement?.ltd;
+  const tie =
+    ltdRows != null
+      ? ltdRows.find((l) => normalizeStatementLabel(l.label) === 'TOTAL TIRES')?.ltd
+      : (s.statement?.ytd ?? []).find((y) => normalizeStatementLabel(y.label) === 'TOTAL TIRES')?.ytd;
+  if (tie == null || cents(Math.abs(tie)) !== cents(end)) return null;
   return end;
+}
+
+// The LTD cell of each TOTAL and recap row as read (Prime only), stored at
+// save. Same rows and order as statementYtdRows() (ytdContinuity.ts).
+export function statementLtdRows(extraction: Extraction | null | undefined): { label: string; ltd: number }[] {
+  const s = extraction?.settlement;
+  if (!s || !isPrimeCarrier(s.carrier)) return [];
+  const op = s.operating;
+  const out: { label: string; ltd: number }[] = [];
+  const seen = new Set<string>();
+  for (const list of [op?.totalLines, op?.recapLines]) {
+    for (const l of list ?? []) {
+      const label = normalizeStatementLabel(l?.label ?? '');
+      const ltd = numOrNull(l?.ltd);
+      if (!label || ltd == null || seen.has(label)) continue;
+      seen.add(label);
+      out.push({ label, ltd: r2(ltd) });
+    }
+  }
+  return out;
 }
 
 export function primeHeldFunds(

@@ -10,6 +10,12 @@ oldest-first order, i.e. read "above" as "further down this file".
 
 NEW ENTRIES: add at the top, max ~10 lines each — what changed, files,
 PENDING_SQL §, redeploys, eas update vs native build. Never in CLAUDE.md.
+## 2026-12-06 — Home tire fund ties to TOTAL TIRES LTD (owner)
+
+- TOTAL TIRES YTD restarts every January while the tire fund carries over, so the Home tire fund would have shown "—" early in 2027. The tie now uses the LTD cell: balance + this week = TOTAL TIRES LTD to the cent, else "—".
+- Saved weeks never kept LTD (`statement.ytd` rows are label/weeks/ytd). New saves store each TOTAL/recap row's LTD as `statement.ltd` (app code at save, `primeHeldFunds.ts` `statementLtdRows()`, written in `aiImportSave.ts`; type-only change in `settlementStatement.ts`, reader bundle unchanged). Weeks saved before keep the YTD tie, which holds only while this year's accruals are the whole fund (the first calendar year); later years show "—" until re-imported.
+- Display only; dump: 43 weeks identical. The two real lease weeks still show 4,496.90 and 2,588.04.
+- Ship: `eas update` only. No SQL, no Edge Function.
 ## 2026-12-06 — Repair invoice counted once: attached invoice = detail of its withheld line (owner)
 
 - A repair invoice stapled behind a settlement is read as a maintenance row (source settlement) while the same invoice is a withheld deduction (Prime SH "Inv# ..."). New `app/src/stats/repairInvoicePairing.ts`: inside one settlement, such a row is the detail of a withheld repair-type deduction (repair category or "INV" in its text, reduces profit) by the same invoice number (6+ characters), else by the same amount with exactly one of each. One-to-one; never deleted.

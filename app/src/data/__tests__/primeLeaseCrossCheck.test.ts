@@ -368,3 +368,22 @@ test('26/07/17 shape: the attached invoice row is the SH line\'s detail; line si
   // Profit is the statement's either way.
   expect(r2(k.net)).toBe(r2(kpi(store, '2026-07-17').net));
 });
+
+// HOME TIRE-FUND TIE (owner 2026-12-06): the LTD cell of the TOTAL rows is
+// stored at save (statement.ltd); no number reads it except the Home tile.
+test('26/10/23 save stores TOTAL TIRES LTD as printed; profit and deposit unchanged', async () => {
+  const w = leaseWeek('2026-10-23');
+  const reading = leaseReadingWithStatement(w);
+  const rows = reading.statement!.rows.map((r) => (r.label === 'TOTAL TIRES' ? { ...r, ytd: '4,496.90-', ltd: '4,496.90-' } : r));
+  mockClient = createFakeSupabase({
+    profiles: [{ user_id: USER, business_balance: 0 }],
+    trucks: [{ id: TRUCK, user_id: USER, unit_number: null, ownership: 'leased' }],
+    carrier_code_maps: CODES,
+  });
+  const t = readThrough({ ...reading, statement: { ...reading.statement!, rows } }, { pages: 8, lastContentPage: 6, cashFlowPrinted: true, importDate: '2026-10-24' });
+  await saveExtraction({ importDate: '2026-10-24', extraction: sanitizeExtraction(t.extraction!), userId: USER, truckId: TRUCK, driverId: null, driverShareAmount: null, fileUri: null, fileExt: 'pdf', mediaType: 'application/pdf', createContribution: false });
+  const store = mockClient.__store as Record<string, any[]>;
+  expect(store.settlements[0].statement.ltd).toContainEqual({ label: 'TOTAL TIRES', ltd: -4496.9 });
+  const k = kpi(store, '2026-10-23');
+  expect([r2(k.net), r2(k.deposits)]).toEqual([967.62, 937.4]);
+});

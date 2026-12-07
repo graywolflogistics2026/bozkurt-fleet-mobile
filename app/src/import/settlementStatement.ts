@@ -256,6 +256,10 @@ export type SettlementStatement = {
   // Stage 5c-1 (2026-12-06): Prime's fund rows as read (primeFunds.ts).
   // Informational only; no number reads them. Optional.
   funds?: import('./primeFunds').PrimeFunds | null;
+  // Each TOTAL/recap row's LTD cell as printed (2026-12-06), written at
+  // save by the app (src/stats/primeHeldFunds.ts statementLtdRows()), for
+  // the Home tire-fund tie. Optional; weeks saved before have none.
+  ltd?: { label: string; ltd: number }[] | null;
   // SIMPLE IMPORT FLOW (batch D2 2.2): the statement passed the gate but
   // its line details did not reconcile, so no line rows were stored.
   linesNotSaved?: boolean;

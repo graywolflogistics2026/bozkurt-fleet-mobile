@@ -1,6 +1,6 @@
 // PRIME HELD FUNDS ON HOME (owner decision 2026-12-06, display only).
 // Figures: the brother's stored accounts rows on 26/07/17 and 26/10/23.
-import { hasPrimeHeldFunds, primeHeldFunds, tireEndOf } from '@/src/stats/primeHeldFunds';
+import { hasPrimeHeldFunds, primeHeldFunds, statementLtdRows, tireEndOf } from '@/src/stats/primeHeldFunds';
 
 const acct = (account: string, balance: number | null, thisWeek: number | null = null) => ({ account, priorBalance: null, thisWeek, balance });
 function week(id: string, weekEnding: string, o: { bond: number; tire: number; tireWeek: number; tiresYtd: number | null; excess?: [number, number] }) {
@@ -80,4 +80,53 @@ test('hidden for a non-Prime account and for a Prime account without stored fund
   // NULL-truck rows belong to every truck scope; another truck's do not.
   expect(hasPrimeHeldFunds([{ ...W1023, truck_id: null }], 't')).toBe(true);
   expect(hasPrimeHeldFunds([{ ...W1023, truck_id: 'other' }], 't')).toBe(false);
+});
+
+// TIRE FUND TIE WITH THE LTD COLUMN (owner 2026-12-06): YTD restarts every
+// January while the fund carries over; LTD continues.
+describe('tire fund tie with TOTAL TIRES LTD', () => {
+  const withLtd = (w: ReturnType<typeof week>, ltd: number | null) => ({ ...w, statement: { ...w.statement, ltd: ltd == null ? [] : [{ label: 'TOTAL TIRES', ltd }] } });
+
+  test('January 2027: YTD restarted (90.37), balance carried, LTD continues: the fund shows', () => {
+    // 4,496.90 carried + 90.37 this week = 4,587.27 = LTD; YTD is only 90.37.
+    const jan = withLtd(week('j', '2027-01-08', { bond: 1470, tire: 4496.9, tireWeek: 90.37, tiresYtd: -90.37 }), -4587.27);
+    expect(tireEndOf(jan)).toBe(4587.27);
+    expect(primeHeldFunds([jan], 't', { startIso: '2027-01-01', endIso: '2027-01-31' }).tire).toEqual({ balance: 4587.27, added: 90.37, asOf: '2027-01-08' });
+  });
+  test('an LTD that does not match shows "—" (even when YTD happens to match)', () => {
+    expect(tireEndOf(withLtd(W1023, -4496.91))).toBeNull();
+    // LTD stored but no TOTAL TIRES row in it: "—" (never a fallback to YTD).
+    expect(tireEndOf(withLtd(W1023, null))).toBeNull();
+  });
+  test('the two real weeks: unchanged with no LTD stored (YTD tie) and with the printed LTD', () => {
+    expect([tireEndOf(W1023), tireEndOf(W0717)]).toEqual([4496.9, 2588.04]);
+    expect([tireEndOf(withLtd(W1023, -4496.9)), tireEndOf(withLtd(W0717, -2588.04))]).toEqual([4496.9, 2588.04]);
+  });
+  test('a week saved without LTD in a later year: YTD restarted, no tie: "—"', () => {
+    expect(tireEndOf(week('k', '2027-01-08', { bond: 1470, tire: 4496.9, tireWeek: 90.37, tiresYtd: -90.37 }))).toBeNull();
+  });
+});
+
+describe('statementLtdRows (stored at save)', () => {
+  const ext = (carrier: string) =>
+    ({
+      docType: 'settlement',
+      settlement: {
+        carrier,
+        operating: {
+          totalLines: [
+            { label: 'TOTAL TIRES', amount: -90.37, weeks: -90.37, ytd: -4496.9, ltd: -4496.9 },
+            { label: 'TOTAL REVENUE', amount: 4766.27, weeks: 4766.27, ytd: 150000, ltd: null },
+          ],
+          recapLines: [{ label: 'WEEKS IN SERVICE', weeks: null, ytd: null, ltd: 41 }],
+        },
+      },
+    }) as any;
+  test('every TOTAL/recap row with an LTD cell, Prime only', () => {
+    expect(statementLtdRows(ext('PRIME INC.'))).toEqual([
+      { label: 'TOTAL TIRES', ltd: -4496.9 },
+      { label: 'WEEKS IN SERVICE', ltd: 41 },
+    ]);
+    expect(statementLtdRows(ext('ACME TRUCKING'))).toEqual([]);
+  });
 });
